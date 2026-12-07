@@ -1,0 +1,35 @@
+# The image builds every artifact from source, so host installs, build output,
+# and local state never enter the build context. The build files stay out too,
+# so editing them does not invalidate the copied source.
+
+Dockerfile
+.dockerignore
+build.sh
+deploy
+.env
+.env.*
+deploy.env
+dist
+.github
+.gitlab-ci.yml
+**/node_modules
+**/lib
+**/dist
+**/*.tsbuildinfo
+.artifacts
+.dsh-build
+.dsh-report
+.sessions
+.storages
+.coverage-times.json
+.ui-review
+.worktrees
+worktrees
+.agents/worktrees
+.playwright-mcp
+coverage
+dist-exe
+apps/desktop/.desktop-build
+apps/desktop/.desktop-dev
+examples/*/.sessions
+examples/*/*.jsonl

@@ -35,3 +35,64 @@ To terminate on the listener, pass `--tls-cert` and `--tls-key`, each a path res
 The printed URL carries a process credential, so share it only with intended users.
 
 The [Web app reference](../../../packages/bundle/web-app/README.md#public-deployments) documents the `--public-url`, `--trusted-host`, and `--tls-cert`/`--tls-key` command-line options. In the Web profile, `publicUrl` configures the `web-runtime` row, `trustedHosts` configures the [Connection row](../../../packages/client/connection/README.md), and `tls` configures the [webserver row](../../../docs/subsystems/web-server.md#config).
+
+## Run the Web GUI from a container
+
+The repository's `Dockerfile` builds the same application into an image. Its default command starts `dsh web --no-open` on the container's own non-loopback address, because a wildcard bind is rejected; Docker's published ports and Kubernetes pod networking both reach that address:
+
+```sh
+docker build --tag dsh .
+docker run --detach --publish 3080:3080 --volume dsh-home:/home/node/.dsh dsh
+```
+
+The build installs the workspace and compiles every artifact, so it needs network access to the npm registry, and it reads the checkout's Git commit to stamp the client build. A slow or blocked mirror is replaced with `--build-arg APT_MIRROR=<host>` or `--build-arg NPM_REGISTRY=<url>`; their defaults keep the base image's apt sources and the registry that produced `pnpm-lock.yaml`.
+
+The tokenized startup URL is in the container log. Arguments after the image name replace the default command and are forwarded to `dsh`; a Web invocation that names no `--host` also receives the container's own address and `--no-open`, so its remaining listener flags suffice:
+
+```sh
+docker run --detach --publish 3080:3080 dsh web --public-url https://app.example/ --trusted-host app.example
+docker run --rm dsh --profile headless "summarize this checkout"
+```
+
+`DSH_HOME` holds profiles, installed plugins, sessions, and logs; `DSH_WORKSPACE` is the agent's working directory; `DSH_PORT` is the Web listener port (default `3080`), which an explicit `--port` argument overrides. The first two are container paths, so host directories are bound over them without changing the rest of the image:
+
+```sh
+docker run --detach --publish 3080:3080 \
+  --env DSH_HOME=/dsh --volume "$HOME/dsh-home:/dsh" \
+  --env DSH_WORKSPACE=/work --volume "$HOME/projects:/work" \
+  dsh web
+```
+
+The image runs as the unprivileged `node` user (uid 1000), and the entrypoint fails with an actionable message when either directory is missing or not writable by that user. On a Linux host whose user has another uid, pass `--user "$(id -u):$(id -g)"` and bind directories that user owns. The container's working directory is not the Web UI's Session workspace: the UI registers a Workspace entity, and its first-use directory is `<Documents>/deepseek-harness/default-workspace`. The packaged deployment mounts the workspace at the container home, so the folder picker starts inside the host directory; choose or create the first Workspace there.
+
+The repository's `compose.yaml` reads the host directories from `DSH_HOME_DIR` and `DSH_WORKSPACE_DIR`, and the container paths from `DSH_CONTAINER_HOME` and `DSH_CONTAINER_WORKSPACE`:
+
+```sh
+DSH_HOME_DIR=$HOME/dsh-home DSH_WORKSPACE_DIR=$HOME/projects DSH_PORT=3081 docker compose up --detach --build
+```
+
+`DSH_IMAGE` selects the image tag the service builds or runs (default `dsh:local`). The compose file listens on and publishes the same `DSH_PORT`; with `docker run`, the published port is chosen independently of the container port. Keep `DSH_*` names out of the repository's own `.env`: dsh reads that file as its launch environment and rejects launch-only variables there.
+
+### Package a deployment
+
+The repository's `build.sh` builds the image, tagged `dsh:<build date>` (for example `dsh:2026.12.06`; `DSH_IMAGE` overrides the tag), saves it as a gzipped archive with a checksum, and assembles a transferable bundle under `dist/`:
+
+```sh
+./build.sh
+scp -r dist user@host:/tmp/dsh-bundle
+```
+
+On the target, `install.sh <path>` verifies and loads the archive, then copies the compose file, the Caddyfile, and the control scripts to that directory. `config.sh` writes `.env` interactively with defaults for the image, the public address browsers use, the proxy port, the home, and the workspace; `start.sh` starts dsh and its Caddy reverse proxy and prints the advertised URL; `stop.sh` stops both and keeps the data directories:
+
+```sh
+cd /tmp/dsh-bundle
+sudo ./install.sh /opt/dsh
+cd /opt/dsh
+sudo ./config.sh
+sudo ./start.sh
+sudo ./stop.sh
+```
+
+The bundle binds `DSH_HOME_DIR` at `/dsh` and `DSH_WORKSPACE_DIR` at `/home/node`; those container paths are fixed, so only the host directories appear in `.env`, and the Web UI's folder picker starts inside the host workspace. Only the proxy publishes a port, and dsh admits the public address you configured through `--trusted-host`. The `Caddyfile` comment explains replacing `:8080` with a domain and publishing ports 80 and 443 for automatic HTTPS. The generated `dist/README.md` repeats these steps, and the proxy requirements above apply unchanged to this deployment.
+
+The workspace-write sandbox runs commands under the bundled static Landlock launcher. A host kernel without Landlock, or a container runtime that blocks the Landlock system calls, leaves confinement unavailable: the sandbox fails closed with `SANDBOX_UNAVAILABLE` instead of running commands unconfined.

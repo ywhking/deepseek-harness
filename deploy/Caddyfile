@@ -1,0 +1,11 @@
+# Browsers reach the dsh container through this proxy. The site address is the
+# proxy's internal port; compose publishes it as DSH_PROXY_PORT.
+#
+# For a domain with automatic HTTPS, replace :8080 with the domain and publish
+# ports 80 and 443 in compose.yaml instead of DSH_PROXY_PORT.
+:8080 {
+    reverse_proxy dsh:{$DSH_PORT:3080} {
+        # Stream responses immediately so event streams are not buffered.
+        flush_interval -1
+    }
+}

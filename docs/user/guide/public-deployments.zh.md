@@ -35,3 +35,64 @@ dsh --profile web --public-url https://app.example/ui/ --trusted-host app.exampl
 打印的 URL 携带进程凭据，只应与预期用户分享。
 
 [Web 应用参考](../../../packages/bundle/web-app/README.zh.md#public-deployments)说明 `--public-url`、`--trusted-host` 与 `--tls-cert`/`--tls-key` 命令行选项。在 Web profile 中，`publicUrl` 配置在 `web-runtime` 行，`trustedHosts` 配置在 [Connection 行](../../../packages/client/connection/README.zh.md)，`tls` 配置在 [webserver 行](../../../docs/subsystems/web-server.zh.md#config)。
+
+## 从容器运行 Web GUI
+
+仓库中的 `Dockerfile` 把同一个应用构建成镜像。其默认命令在本容器自身的非 loopback 地址上启动 `dsh web --no-open`，因为监听器拒绝通配地址；Docker 发布的端口与 Kubernetes Pod 网络都能抵达该地址：
+
+```sh
+docker build --tag dsh .
+docker run --detach --publish 3080:3080 --volume dsh-home:/home/node/.dsh dsh
+```
+
+构建过程会安装工作区并编译全部产物，因此需要访问 npm registry 的网络，并读取检出的 Git commit 以标记客户端构建。镜像缓慢或被拦截时，用 `--build-arg APT_MIRROR=<host>` 或 `--build-arg NPM_REGISTRY=<url>` 替换；默认值分别沿用基础镜像的 apt 源与生成 `pnpm-lock.yaml` 的 registry。
+
+带 token 的启动 URL 从容器日志读取。镜像名之后的参数会替换默认命令并转发给 `dsh`；Web 调用未指定 `--host` 时会额外补上容器自身地址与 `--no-open`，因此其余监听参数照常传入即可：
+
+```sh
+docker run --detach --publish 3080:3080 dsh web --public-url https://app.example/ --trusted-host app.example
+docker run --rm dsh --profile headless "summarize this checkout"
+```
+
+`DSH_HOME` 保存 profile、已安装插件、Session 与日志；`DSH_WORKSPACE` 是 agent 的工作目录；`DSH_PORT` 是 Web 监听端口（默认 `3080`），显式的 `--port` 参数优先。前两者是容器内路径，因此可以把宿主机目录挂载到它们上面，而不改变镜像的其他部分：
+
+```sh
+docker run --detach --publish 3080:3080 \
+  --env DSH_HOME=/dsh --volume "$HOME/dsh-home:/dsh" \
+  --env DSH_WORKSPACE=/work --volume "$HOME/projects:/work" \
+  dsh web
+```
+
+镜像以非特权 `node` 用户（uid 1000）运行；目录缺失或该用户不可写时，入口脚本会给出可操作的错误。若 Linux 宿主用户不是这个 uid，传入 `--user "$(id -u):$(id -g)"`，并把两个目录绑定为该用户所有。容器的工作目录不等同于 Web UI 的 Session workspace：UI 注册的是 Workspace 实体，其首次使用目录为 `<Documents>/deepseek-harness/default-workspace`。打包部署把宿主机工作区挂载到容器 home，因此文件夹选择器从宿主机目录内开始；首次使用时在其中选择或新建 Workspace 即可。
+
+仓库中的 `compose.yaml` 从 `DSH_HOME_DIR`、`DSH_WORKSPACE_DIR` 读取宿主目录，从 `DSH_CONTAINER_HOME`、`DSH_CONTAINER_WORKSPACE` 读取容器内路径：
+
+```sh
+DSH_HOME_DIR=$HOME/dsh-home DSH_WORKSPACE_DIR=$HOME/projects DSH_PORT=3081 docker compose up --detach --build
+```
+
+`DSH_IMAGE` 选择服务构建或运行的镜像标签（默认 `dsh:local`）。compose 文件监听并发布同一个 `DSH_PORT`；用 `docker run` 时，发布端口与容器端口可以独立选择。请不要把 `DSH_*` 变量写进仓库自己的 `.env`：dsh 会把该文件当作启动环境读取，并拒绝其中的启动类变量。
+
+### 打包部署
+
+仓库根目录的 `build.sh` 构建镜像（标签为 `dsh:<构建日期>`，例如 `dsh:2026.12.06`；`DSH_IMAGE` 可覆盖该标签），保存为带校验和的 gzip 归档，并在 `dist/` 下组装可传输的部署包：
+
+```sh
+./build.sh
+scp -r dist user@host:/tmp/dsh-bundle
+```
+
+在目标机器上，`install.sh <路径>` 校验并加载归档，然后把 compose 文件、Caddyfile 与控制脚本复制到该目录。`config.sh` 以交互方式写入 `.env`（镜像、浏览器使用的公开地址、代理端口、home、工作区均有默认值）；`start.sh` 启动 dsh 与其 Caddy 反向代理并打印公告 URL；`stop.sh` 停止两者并保留数据目录：
+
+```sh
+cd /tmp/dsh-bundle
+sudo ./install.sh /opt/dsh
+cd /opt/dsh
+sudo ./config.sh
+sudo ./start.sh
+sudo ./stop.sh
+```
+
+部署包把 `DSH_HOME_DIR` 绑定到 `/dsh`、`DSH_WORKSPACE_DIR` 绑定到 `/home/node`；这两个容器路径是固定的，`.env` 里只出现宿主目录，Web UI 的文件夹选择器从宿主机工作区目录内开始。只有代理发布端口，dsh 通过 `--trusted-host` 接受你配置的公开地址。`Caddyfile` 注释说明了把 `:8080` 换成域名并发布 80/443 以启用自动 HTTPS 的做法。生成的 `dist/README.md` 重复了这些步骤，上文的代理要求对该部署同样成立。
+
+workspace-write 沙箱通过内置的静态 Landlock 启动器运行命令。宿主内核不支持 Landlock、或容器运行时拦截了 Landlock 系统调用时，约束不可用：沙箱以 `SANDBOX_UNAVAILABLE` 失败关闭，而不是在无约束的情况下运行命令。
