@@ -17,3 +17,9 @@
 /publish-the-web-ui-behind-a-reverse-proxy/secure-the-external-leg:
   en: 2afac1f10e2d2e88
   zh: f9b4b03a5aad27e1
+/publish-the-web-ui-behind-a-reverse-proxy/run-the-web-gui-from-a-container:
+  en: 47448c1b74eb88d3
+  zh: 6f4569e06e12a007
+/publish-the-web-ui-behind-a-reverse-proxy/run-the-web-gui-from-a-container/package-a-deployment:
+  en: 6fd7408ff35d45cc
+  zh: 124c4e0908db4dca

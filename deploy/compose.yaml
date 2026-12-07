@@ -1,0 +1,46 @@
+# Deployed dsh service behind a Caddy reverse proxy. install.sh copies this
+# file into the install directory, where config.sh writes .env and
+# start.sh/stop.sh run compose.
+#
+# The proxy is the only published entry: it forwards the browser-facing Host and
+# WebSocket upgrades, and dsh admits that authority through DSH_TRUSTED_HOST.
+# Two fixed container paths carry the host directories: DSH_HOME_DIR is bound at
+# /dsh and DSH_WORKSPACE_DIR at /home/node. Those targets stay fixed because the
+# Web UI's folder picker starts at the container home; only the host directories
+# are configurable. The workspace must not be the install directory: dsh reads
+# <workspace>/.env as its launch environment and rejects DSH_* names there.
+services:
+  dsh:
+    image: ${DSH_IMAGE:-dsh:local}
+    container_name: ${DSH_CONTAINER_NAME:-dsh}
+    restart: unless-stopped
+    command:
+      - web
+      - --trusted-host
+      - ${DSH_TRUSTED_HOST:-localhost}
+      - --public-url
+      - ${DSH_PUBLIC_URL:-http://localhost:8080/}
+    environment:
+      DSH_HOME: /dsh
+      DSH_WORKSPACE: /home/node
+      DSH_PORT: ${DSH_PORT:-3080}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    working_dir: /home/node
+    volumes:
+      - "${DSH_HOME_DIR:-./data/home}:/dsh"
+      - "${DSH_WORKSPACE_DIR:-./workspace}:/home/node"
+
+  proxy:
+    image: ${DSH_PROXY_IMAGE:-caddy:2-alpine}
+    container_name: ${DSH_PROXY_CONTAINER_NAME:-dsh-proxy}
+    restart: unless-stopped
+    depends_on:
+      - dsh
+    environment:
+      DSH_PORT: ${DSH_PORT:-3080}
+    ports:
+      - "${DSH_PROXY_PORT:-8080}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy:/data
+      - ./data/caddy/config:/config
