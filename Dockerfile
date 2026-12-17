@@ -30,6 +30,16 @@
 # remaining listener flags suffice:
 #
 #   docker run --rm -p 3080:3080 dsh web --public-url https://app.example/ --trusted-host app.example
+#
+# The web profile is seeded with two community plugins, pinned to exact
+# versions: superpowers-dsh (skills bundle) and @lijian-ui/dsh-im-gateway (the
+# IM gateway for DingTalk, QQ, WeChat iLink, Feishu, and WeCom). The @lijian-ui
+# package is pinned because the unscoped dsh-im-gateway release declares DSH
+# peers below 0.2. Override the pins with --build-arg
+# DSH_SUPERPOWERS_VERSION=<version> or DSH_IM_GATEWAY_VERSION=<version>. The
+# entrypoint copies the image seed into DSH_HOME when no web profile exists, so
+# a fresh mounted home starts with both plugins and an existing profile is left
+# unchanged.
 
 ARG NODE_IMAGE=node:24.22.3-bookworm-slim
 
@@ -110,6 +120,9 @@ RUN if [ -n "${APT_MIRROR}" ]; then \
 # and reads the registry this build used.
 ARG NPM_REGISTRY=https://registry.npmjs.org
 ARG PNPM_VERSION=11.28.5
+# Plugin versions installed into the seeded web profile (see the header).
+ARG DSH_SUPERPOWERS_VERSION=0.5.0
+ARG DSH_IM_GATEWAY_VERSION=0.3.5
 RUN npm install --global "pnpm@${PNPM_VERSION}" \
     && printf 'registry=%s\n' "${NPM_REGISTRY}" > /home/node/.npmrc \
     && chown node:node /home/node/.npmrc
@@ -117,9 +130,11 @@ RUN npm install --global "pnpm@${PNPM_VERSION}" \
 # Host-mountable state: profiles, sessions, and logs live under DSH_HOME, and
 # the agent starts in DSH_WORKSPACE. The entrypoint validates both, fails with
 # an actionable message when either is not writable, and changes into the
-# workspace.
+# workspace. DSH_PROFILE_SEED is the image-owned profile seed copied into a
+# fresh DSH_HOME.
 ENV DSH_HOME=/home/node/.dsh \
-    DSH_WORKSPACE=/workspace
+    DSH_WORKSPACE=/workspace \
+    DSH_PROFILE_SEED=/opt/dsh-seed/profiles
 WORKDIR /workspace
 
 COPY --from=builder /src /opt/dsh
@@ -129,6 +144,21 @@ RUN ln --symbolic /opt/dsh/apps/cli/lib/bin.js /usr/local/bin/dsh \
     && chmod 0755 /opt/dsh/apps/cli/lib/bin.js /usr/local/bin/dsh-entrypoint \
     && mkdir --parents "$DSH_HOME" /workspace \
     && chown node:node "$DSH_HOME" /workspace
+
+# Install both plugins into a seed web profile the entrypoint copies into an
+# empty DSH_HOME. dsh plugin records them as bundles and their exact versions;
+# pnpm 11 needs the protobufjs build script approved for the IM gateway's
+# dependency tree. The store stays out of the image.
+RUN CI=true DSH_HOME=/opt/dsh-seed dsh plugin --profile web add \
+        --registry="${NPM_REGISTRY}" \
+        --store-dir=/tmp/pnpm-store \
+        --allow-build=protobufjs \
+        "superpowers-dsh@${DSH_SUPERPOWERS_VERSION}" \
+        "@lijian-ui/dsh-im-gateway@${DSH_IM_GATEWAY_VERSION}" \
+    && rm --recursive --force /tmp/pnpm-store /opt/dsh-seed/profiles/web/.plugin-manager \
+    && test "$(node -p 'require("/opt/dsh-seed/profiles/web/node_modules/superpowers-dsh/package.json").version')" = "${DSH_SUPERPOWERS_VERSION}" \
+    && test "$(node -p 'require("/opt/dsh-seed/profiles/web/node_modules/@lijian-ui/dsh-im-gateway/package.json").version')" = "${DSH_IM_GATEWAY_VERSION}" \
+    && chown --recursive node:node /opt/dsh-seed
 
 USER node
 

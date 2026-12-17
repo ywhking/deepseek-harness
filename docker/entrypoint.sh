@@ -19,12 +19,34 @@ fi
 # permission preset writes sessions and workspace files.
 : "${DSH_HOME:=/home/node/.dsh}"
 : "${DSH_WORKSPACE:=/workspace}"
+: "${DSH_PROFILE_SEED:=/opt/dsh-seed/profiles}"
 export DSH_HOME DSH_WORKSPACE
+
+# Docker initializes a fresh named volume from the image, but a host bind mount
+# starts empty and hides the image's own DSH_HOME; copy the seed profiles into
+# a home that has none so the bundled plugins are present on first start. An
+# existing profile is never touched.
+seed_profiles() {
+    [ -d "$DSH_PROFILE_SEED" ] || return 0
+    for seed in "$DSH_PROFILE_SEED"/*; do
+        [ -d "$seed" ] || continue
+        name=${seed##*/}
+        target="$DSH_HOME/profiles/$name"
+        if [ -e "$target" ]; then
+            continue
+        fi
+        if ! mkdir -p "$DSH_HOME/profiles" || ! cp -a "$seed" "$target"; then
+            echo "dsh: cannot seed profile $name into $target; make DSH_HOME writable" >&2
+            exit 1
+        fi
+    done
+}
 
 if ! mkdir -p "$DSH_HOME" 2>/dev/null || [ ! -w "$DSH_HOME" ]; then
     echo "dsh: DSH_HOME=$DSH_HOME is not writable by uid $(id -u); bind-mount it or run with --user <uid>:<gid>" >&2
     exit 1
 fi
+seed_profiles
 if [ ! -d "$DSH_WORKSPACE" ]; then
     echo "dsh: DSH_WORKSPACE=$DSH_WORKSPACE is not a directory; bind-mount the workspace there" >&2
     exit 1
