@@ -47,6 +47,8 @@ docker run --detach --publish 3080:3080 --volume dsh-home:/home/node/.dsh dsh
 
 构建过程会安装工作区并编译全部产物，因此需要访问 npm registry 的网络，并读取检出的 Git commit 以标记客户端构建。镜像缓慢或被拦截时，用 `--build-arg APT_MIRROR=<host>` 或 `--build-arg NPM_REGISTRY=<url>` 替换；默认值分别沿用基础镜像的 apt 源与生成 `pnpm-lock.yaml` 的 registry。
 
+镜像在 `web` profile 中预置两个固定版本的社区插件：`superpowers-dsh`（默认 `0.5.0`，可用 `--build-arg DSH_SUPERPOWERS_VERSION=<版本>` 覆盖）与 `@lijian-ui/dsh-im-gateway`（默认 `0.3.5`，可用 `--build-arg DSH_IM_GATEWAY_VERSION=<版本>` 覆盖）。当 `web` profile 尚不存在时，入口脚本会把种子 profile 复制到 `DSH_HOME`，因此新挂载的 home 首次启动即包含两个插件；已存在的 profile 不会被改动。`@lijian-ui/dsh-im-gateway` 是 DSH peer 范围覆盖 0.2.x 的社区分支，它为 Web GUI 增加 IM 通道设置页。
+
 带 token 的启动 URL 从容器日志读取。镜像名之后的参数会替换默认命令并转发给 `dsh`；Web 调用未指定 `--host` 时会额外补上容器自身地址与 `--no-open`，因此其余监听参数照常传入即可：
 
 ```sh
