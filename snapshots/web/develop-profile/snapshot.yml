@@ -1,0 +1,8 @@
+version: 1
+scenario: develop-profile
+profile: web
+composition: web-develop
+recording: authored
+header:
+  class: web-develop
+  pin: true

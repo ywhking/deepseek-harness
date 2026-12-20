@@ -396,6 +396,12 @@ Host service backing the generated `ctx.remote.directoryPicker` namespace. The s
 
 ```ts cordis-catalog
 /**
+ * Report the interaction shape the composed picker serves.
+ * @returns the capability kind, such as `native` or `browse`.
+ */
+@Remote('capability') capability(): string
+
+/**
  * Open the host's OS chooser for a Remote caller.
  * @param signal - caller lifetime; abort terminates the chooser.
  * @returns the chosen absolute path, or null when the operator cancels.

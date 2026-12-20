@@ -835,13 +835,14 @@ async function runScenario(scenario: CorpusScenario): Promise<{
   const cwd = await realpath(await mkdtemp(join(workspaceParent, workspacePrefix)))
   if (fixedWidthCwd) expect(JSON.stringify(cwd)).toHaveLength(192)
   const dshHome = join(cwd, '.dsh')
+  const instanceHome = join(dshHome, 'instances', scenario.manifest.profile)
   if (scenario.name === 'team-default-enabled') {
     // Start with the profile preference the Team switch persists.
-    const profile = join(dshHome, 'profiles', scenario.manifest.profile)
+    const profile = join(instanceHome, 'profiles', scenario.manifest.profile)
     await mkdir(profile, { recursive: true })
     await cp(new URL('../../apps/cli/config/examples/team-mode.yml', import.meta.url), join(profile, 'cordis.patch.yml'))
   }
-  const sessionsRoot = join(dshHome, 'sessions')
+  const sessionsRoot = join(instanceHome, 'sessions')
   const replayFixtures = recording ? [] : await hydrateReplayFixtures(scenario, cwd)
   const fixtureContents = await Promise.all((await fixtureFiles(scenario)).map(file => readFile(file, 'utf8')))
   const primaryFixture = fixtureContents[0]
@@ -864,7 +865,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
     const legacyChildPatch = materializeProfilePatch(legacySdkContextPatch, cwd, 'sdk', patchRoot, patches.length)
     const childPatch = materializeProfilePatch(assertions.dshSdkChild.config, cwd, 'sdk', patchRoot, patches.length + 1)
     await mkdir(childHome, { recursive: true })
-    childSessionsRoot = join(childHome, 'sessions')
+    childSessionsRoot = join(childHome, 'instances', 'sdk', 'sessions')
     childEnvironment = {
       DSH_TEST_CHILD_PATCHES: JSON.stringify([legacyChildPatch, childPatch]),
       DSH_TEST_CHILD_HOME: childHome,
@@ -895,7 +896,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
   const firstTurn = actions.find(action => action.kind === 'turn')
   if (firstTurn !== undefined) await prepareTurnReplay(firstTurn.turn)
   const mcpDemo = assertions.mcpDemo === undefined ? undefined : await startHttpMcpFixture()
-  if (mcpDemo !== undefined) await seedMcpGrants(dshHome, mcpDemo.url, assertions.mcpDemo!.oauthCredentialKeys)
+  if (mcpDemo !== undefined) await seedMcpGrants(instanceHome, mcpDemo.url, assertions.mcpDemo!.oauthCredentialKeys)
   const env: Record<string, string> = {
     ...Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== undefined)) as Record<string, string>,
     ...recording ? {} : REPLAY_CREDENTIAL_ENV,
@@ -1130,11 +1131,11 @@ async function runScenario(scenario: CorpusScenario): Promise<{
       ignoredRootEntries: RUNTIME_WORKSPACE_ENTRIES,
     })
     const modelRequests = assertions.modelRequestsFile !== undefined
-      ? records(await readFile(join(dshHome, assertions.modelRequestsFile), 'utf8'))
+      ? records(await readFile(join(instanceHome, assertions.modelRequestsFile), 'utf8'))
       : []
     if (scenario.name === 'cua-run-code') {
       const expected = new URL('../../packages/computer-use/app-cast/tests/expected/cua-run-code-window.json', import.meta.url)
-      expect(JSON.parse(await readFile(join(dshHome, 'window-target.json'), 'utf8')))
+      expect(JSON.parse(await readFile(join(instanceHome, 'window-target.json'), 'utf8')))
         .toEqual(JSON.parse(await readFile(expected, 'utf8')))
     }
     if (planReviews !== undefined) expect(planReviews).toEqual([])

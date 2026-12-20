@@ -59,7 +59,7 @@ The DeepSeek Search and Fetch APIs [follow the session's DeepSeek credentials](.
 
 Unset an empty launch variable to allow its `.env` fallback; an exported empty value shadows that fallback.
 
-To restore stored authentication, add these rows to `$DSH_HOME/profiles/headless/cordis.patch.yml` or a `--patch` overlay:
+To restore stored authentication, add these rows to `$DSH_HOME/instances/headless/profiles/headless/cordis.patch.yml` or a `--patch` overlay:
 
 ```yaml
 - id: credentials

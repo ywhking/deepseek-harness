@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for architect.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/architect.md
+/use-the-architect-profile:
+  en: ef198fd9b9f69675
+  zh: f60b94d86a918b7d
+/use-the-architect-profile/start-the-profile:
+  en: f0f6df73921461d7
+  zh: a543ac64344a2034
+/use-the-architect-profile/environment-check:
+  en: b61135795e83e50c
+  zh: 104145a8d063e0de
+/use-the-architect-profile/architecture-directory-layout:
+  en: 7099460537ab5e8d
+  zh: 63d7732d77b77a95
+/use-the-architect-profile/architecture-deliverables:
+  en: 33e661f419934547
+  zh: ade5c5a656a9c139
+/use-the-architect-profile/maintain-code-structure:
+  en: 2d521688efad32dc
+  zh: af73b5698c56fedd
+/use-the-architect-profile/architecture-delivery-workflow:
+  en: 2b4ece55d9a00c12
+  zh: 579ac2ae14dc924c
+/use-the-architect-profile/use-the-bundled-skills:
+  en: 15aa0ed9f3e66d58
+  zh: 1b601a03de7ca971
+/use-the-architect-profile/continue:
+  en: 518eea204038df5b
+  zh: fab123c2e47a27db

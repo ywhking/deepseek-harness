@@ -81,7 +81,7 @@ export async function createPackedInstallation(temporaryPrefix: string, extraPac
   onTestFinished(() => rm(temporary, { recursive: true, force: true }))
   const installation = join(temporary, 'installation')
   const home = join(temporary, 'home')
-  const profile = join(home, 'profiles', 'web')
+  const profile = join(home, 'instances', 'web', 'profiles', 'web')
   const archives = join(temporary, 'archives')
   await mkdir(profile, { recursive: true })
   await mkdir(archives)

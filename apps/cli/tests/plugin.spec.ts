@@ -101,6 +101,19 @@ it('names the exact grant command for each package a compatibility check refused
   ])
 })
 
+it('includes the active instance in plugin remediation commands', async () => {
+  const { stderr } = fixture()
+  vi.mocked(runPluginCommand).mockResolvedValue({
+    exitCode: 1, output: '', truncated: false, logPath: '/profile/log',
+    incompatible: [{ name: '@example/plugin', version: '1.2.3', runtimeVersion: '0.1.0', requirements: { '@deepseek-ai/dsh': '^9.0.0' } }],
+  })
+  expect(await runPlugin('test', ['add', '@example/plugin'], undefined, 'alpha')).toBe(1)
+  expect(stderr.mock.calls.map(call => call[0])).toEqual([
+    'dsh: to accept the risk, run: dsh plugin --profile test --instance alpha allow-version @example/plugin@1.2.3 --dsh-version 0.1.0 --accept-risk\n',
+    'dsh: plugin command failed; diagnostics: /profile/log\n',
+  ])
+})
+
 it('forwards all other commands unchanged and retains package diagnostics', async () => {
   const { stderr } = fixture()
   vi.mocked(runPluginCommand).mockResolvedValue({ exitCode: 127, output: '', truncated: false, logPath: '/profile/log' })

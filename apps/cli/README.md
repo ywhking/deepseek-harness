@@ -8,7 +8,8 @@ The `dsh` command is the sole supported Node application launcher: profiles are 
 
 | Command | Purpose |
 |---|---|
-| `dsh <name>` / `dsh --profile <name>` | Boot the named profile under `$DSH_HOME/profiles/<name>`. |
+| `dsh <name>` / `dsh --profile <name>` | Boot the named profile in its default instance home under `$DSH_HOME/instances/<name>`; profile files live at `instances/<name>/profiles/<name>`. |
+| `dsh <name> --instance [instance]` | Boot the profile in a named instance home under `$DSH_HOME/instances/<instance>`; omit the name to use the profile name. The same profile can run in several instances. |
 | `dsh --profile <name> --from-default-profile <template>` | Replace a custom profile with a fresh copy of a shipped template, then boot it. |
 | `dsh --profile <name> --help` | Print the selected profile's command-line options via its mounted app plugin. |
 | `dsh plugin --profile <name> <pnpm args>` | Manage a profile's plugins by forwarding to pnpm in the profile directory. |
@@ -27,6 +28,8 @@ dsh --profile web --help            # the web app's flags, not the launcher's
 dsh --help                          # the launcher's own help
 ```
 
+Every profile launch runs in an instance. `--instance [name]` is a launcher flag and must precede app arguments, as in `dsh web --instance alpha --port 3081`; omitting it, or writing `--instance` without a name, uses the profile name as the instance name, so `dsh web` boots instance `web`. The launcher resolves the base home from the inherited `$DSH_HOME` or `~/.dsh`, points the process's `DSH_HOME` at `<baseHome>/instances/<instance>` before boot, and keeps that instance's own profiles, plugins, credentials, sessions, settings, logs, and cache there. An explicit non-blank `DSH_AGENTS_HOME` stays shared; otherwise the launcher defaults it to `<instanceHome>/agents`. Concurrent Web instances need distinct `--port` values; without one, the existing 3080 default and port-conflict failure apply. `dsh plugin --instance <name> --profile <profile> ...` manages an instance's profile, and the config dumps accept the same flag.
+
 <a id="profiles"></a>
 ## Profiles
 
@@ -39,6 +42,12 @@ Bundles named in `dsh.profile.bundles` resolve from the dsh installation first, 
 Use `--dump-default-config` and `--dump-config` to inspect the composed tree without booting it. `--dump-config-schema` imports the composed tree's declared plugin schemas and prints JSON Schema for entries and patches instead of configuration values; read the [schema-dump safety and scope](reference/README.md#config-schema-dump) before inspecting untrusted plugins.
 
 The [CLI behavior reference](reference/README.md) owns exact layer precedence, flags, shutdown behavior, deployment defaults, and source execution. The [startup and reload failure table](../../packages/boot/app-boot/README.md#startup-and-reload-failures) compares optional and required plugin failures with configuration HMR.
+
+## Default plugins for new Web profiles
+
+A launch that creates a Web profile — any profile whose `dsh.profile.bundles` includes `@deepseek-ai/dsh-web-app`, covering the shipped `web`, `product-manager`, `architect`, `develop`, and `tester` profiles and custom profiles created or replaced from a Web template — installs the pinned plugins `superpowers-dsh@0.5.0` and `@lijian-ui/dsh-im-gateway@0.3.5` before loading profile layers. The install uses the same package-operation path as `dsh plugin` with `--allow-build=protobufjs` approved for the IM gateway dependency tree. A `.dsh-auto-install.json` marker in the profile directory records `pending` or `installed` plus the pinned plugin list: success writes `installed` and prints the installed plugins on stderr; failure warns with the reason, operation log path when available, and a manual `dsh plugin ... add` command, continues booting, and leaves `pending` so the next launch retries.
+
+Profiles without the marker predate automatic installation and are left unchanged; config dumps write a `pending` marker for a newly created or replaced Web profile without installing, and `dsh plugin` initialization neither writes a marker nor triggers installation. A non-empty `DSH_AUTO_INSTALL_DISABLED` skips installation without a warning and leaves a pending marker for a later launch. The [behavior reference](reference/README.md#automatic-plugin-installation) defines the exact marker and command semantics. Docker images pre-seed the five Web profile instances with both plugins, so those containers need no runtime install; custom Web profiles in a container use this launcher path.
 
 ## Optional overlays
 

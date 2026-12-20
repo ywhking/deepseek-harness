@@ -9,7 +9,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterAll, describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
@@ -192,7 +192,7 @@ describe('resolveProfileDir', () => {
   it('joins the home and rejects traversal-shaped names', () => {
     const home = tmp()
     expect(resolveProfileDir('tui', home)).toBe(join(home, 'profiles', 'tui'))
-    for (const bad of ['', '.', '..', 'a/b', 'a\\b']) {
+    for (const bad of ['', '.', '..', 'a/b', 'a\\b', 'node_modules']) {
       expect(() => resolveProfileDir(bad, home)).toThrow('invalid profile name')
     }
   })
@@ -316,6 +316,9 @@ describe('resolveBundleDir', () => {
     expect(resolveBundleDir('t', 'in-box', anchor, profileDir)).toContain('in-box')
     expect(resolveBundleDir('t', 'local-only', anchor, profileDir)).toContain('local-only')
     expect(() => resolveBundleDir('t', 'absent', anchor, profileDir)).toThrow('cannot resolve profile bundle')
+    expect(() => resolveBundleDir('t', 'absent', anchor, profileDir, 'alpha')).toThrow(
+      `run 'dsh plugin --profile ${basename(profileDir)} --instance alpha install'`,
+    )
   })
 
   it('resolves a package whose exports map omits ./package.json', () => {
@@ -412,6 +415,8 @@ describe('loadProfile', () => {
     const home = tmp()
     expect(() => loadProfile('t', 'custom', anchor, home))
       .toThrow('profile "custom" does not exist')
+    expect(() => loadProfile('t', 'custom', anchor, home, { instance: 'alpha' }))
+      .toThrow("create it with 'dsh plugin --profile custom --instance alpha add <package>'")
     loadProfile('t', 'web', anchor, home)
     expect(readProfileManifest('t', resolveProfileDir('web', home)).dsh?.profile?.bundles)
       .toEqual([...PROFILE_TEMPLATES.web?.bundles ?? []])

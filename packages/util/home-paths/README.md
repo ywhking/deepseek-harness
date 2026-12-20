@@ -40,6 +40,8 @@ An explicit configured path has the highest precedence, then `$DSH_HOME`, then t
 
 `dshCachePath(...segments)` derives paths from the resolved home's `cache` directory. With no segments it returns the cache directory itself. Pass an initial options object, `dshCachePath({ dshHome: home }, ...segments)`, to use an explicit configured home with the same precedence and tilde expansion. It returns an absolute path without creating directories.
 
+An instance is a complete Harness home under `<baseHome>/instances/<name>`, resolved by `@deepseek-ai/dsh-app-boot`; every `dsh` profile launch uses one, defaulting `<name>` to the profile name, and the launcher sets `DSH_HOME` to that directory so these helpers resolve instance-local paths through the same rules. The launcher also defaults `DSH_AGENTS_HOME` to `<instanceHome>/agents` when it is unset or blank, while an explicit non-blank value remains authoritative.
+
 <a id="choosing-a-category"></a>
 ### Choosing a category for a new path
 

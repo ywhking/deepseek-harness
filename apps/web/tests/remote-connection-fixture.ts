@@ -79,6 +79,7 @@ export async function launchRemoteConnectionFixture(secure: boolean, ticketLifet
       ...process.env,
       DSH_HOME: join(root, 'home'),
       DSH_AGENTS_HOME: join(root, 'agents'),
+      DSH_AUTO_INSTALL_DISABLED: '1',
       DSH_TELEMETRY_DISABLED: '1',
     }
     delete env.NODE_OPTIONS

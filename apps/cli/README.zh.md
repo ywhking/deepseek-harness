@@ -8,7 +8,8 @@
 
 | 命令 | 用途 |
 |---|---|
-| `dsh <name>` / `dsh --profile <name>` | 启动位于 `$DSH_HOME/profiles/<name>` 的指定 profile。 |
+| `dsh <name>` / `dsh --profile <name>` | 在 `$DSH_HOME/instances/<name>` 的默认实例 home 中启动指定 profile；profile 文件位于 `instances/<name>/profiles/<name>`。 |
+| `dsh <name> --instance [instance]` | 在 `$DSH_HOME/instances/<instance>` 的具名实例 home 中启动 profile；省略名称时使用 profile 名称。同一 profile 可以在多个实例中同时运行。 |
 | `dsh --profile <name> --from-default-profile <template>` | 用随附模板的全新副本替换自定义 profile，然后启动它。 |
 | `dsh --profile <name> --help` | 通过所选 profile 挂载的应用插件打印其命令行选项。 |
 | `dsh plugin --profile <name> <pnpm args>` | 通过在 profile 目录中转发给 pnpm 来管理该 profile 的插件。 |
@@ -27,6 +28,8 @@ dsh --profile web --help            # the web app's flags, not the launcher's
 dsh --help                          # the launcher's own help
 ```
 
+每次 profile 启动都运行在一个实例中。`--instance [name]` 是启动器 flag，必须写在应用参数之前，例如 `dsh web --instance alpha --port 3081`；省略该 flag，或只写 `--instance` 而不给名称时，使用 profile 名称作为实例名称，因此 `dsh web` 启动实例 `web`。启动器从继承的 `$DSH_HOME` 或 `~/.dsh` 解析 base home，在启动前把进程的 `DSH_HOME` 指向 `<baseHome>/instances/<instance>`，并把该实例自己的 profile、插件、凭据、会话、设置、日志与缓存保留在其中。显式且非空的 `DSH_AGENTS_HOME` 保持共享；否则启动器将其默认设为 `<instanceHome>/agents`。并发的 Web 实例需要各自不同的 `--port` 值；省略时沿用现有的 3080 默认值与端口冲突失败行为。`dsh plugin --instance <name> --profile <profile> ...` 用于管理实例中的 profile，配置 dump 也接受同一 flag。
+
 <a id="profiles"></a>
 ## Profile
 
@@ -39,6 +42,12 @@ profile 目录包含一个 `package.json`（记录树外插件依赖，以及 pr
 使用 `--dump-default-config` 和 `--dump-config` 可在不启动的情况下检查组合后的配置树。`--dump-config-schema` 会导入组合树中插件声明的 schema，并打印描述 entry 与 patch 的 JSON Schema，而不是配置值；检查不受信任的插件前，请阅读 [schema dump 的安全性与范围](reference/README.zh.md#config-schema-dump)。
 
 层的确切优先级、flag、关闭行为、部署默认值和源码执行方式，以 [CLI 行为参考](reference/README.zh.md)为准。[启动与重载失败表](../../packages/boot/app-boot/README.zh.md#startup-and-reload-failures)对比 optional、required 插件启动失败与配置 HMR 的行为。
+
+## 新建 Web profile 的默认插件
+
+当启动过程创建一个 Web profile——即 profile 的 `dsh.profile.bundles` 包含 `@deepseek-ai/dsh-web-app`，涵盖随附的 `web`、`product-manager`、`architect`、`develop` 与 `tester` profile，以及基于 Web 模板新建或替换的自定义 profile——启动器会在加载 profile 层之前安装固定版本的插件 `superpowers-dsh@0.5.0` 与 `@lijian-ui/dsh-im-gateway@0.3.5`。安装复用与 `dsh plugin` 相同的包操作路径，并批准 `--allow-build=protobufjs` 以满足 IM gateway 的依赖树构建需求。profile 目录中的 `.dsh-auto-install.json` 标记记录 `pending` 或 `installed` 及固定插件列表：成功时写入 `installed` 并在 stderr 输出已安装插件；失败时给出原因、操作日志路径（如有）与手动 `dsh plugin ... add` 命令并继续启动，标记保持 `pending` 以便下次启动重试。
+
+没有标记的 profile 视为自动安装出现之前已存在，绝不会被改动；配置 dump 会为新建或替换的 Web profile 写入 `pending` 标记但不执行安装，`dsh plugin` 初始化既不会写入标记也不会触发安装。非空的 `DSH_AUTO_INSTALL_DISABLED` 会静默跳过安装且不打印警告，并把 `pending` 标记留给之后的启动。精确的标记与命令语义由[行为参考](reference/README.zh.md#automatic-plugin-installation)定义。Docker 镜像为五个 Web profile 实例预置了两个插件，因此这些容器无需在运行时安装；容器中的自定义 Web profile 使用本启动器路径。
 
 ## 可选覆盖层
 

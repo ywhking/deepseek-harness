@@ -87,7 +87,7 @@ it('configures MCP on a live profile, restores it on restart, and removes its to
   expect(initial.after).toContain('mcp__demo__ping')
   expect(initial.other).toContain('mcp__demo__ping')
   expect(JSON.stringify(initial.ping)).toContain('pong')
-  const saved = readProfileManifest('dsh', join(root, 'home/profiles/web'))
+  const saved = readProfileManifest('dsh', join(root, 'home/instances/web/profiles/web'))
   expect(saved.dsh?.profile?.bundles).toContain('@test/creator-mcp')
   expect(saved.dependencies).toHaveProperty('@test/creator-mcp')
   await first.stop()

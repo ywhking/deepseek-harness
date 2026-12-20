@@ -20,6 +20,10 @@ const BUILT_IN_PRESET_KEYS: Readonly<Partial<Record<string, PresetLocaleKeys>>> 
   ptc: { name: 'presetPtcName', description: 'presetPtcDescription' },
   minimal: { name: 'presetMinimalName', description: 'presetMinimalDescription' },
   cordis: { name: 'presetCordisName', description: 'presetCordisDescription' },
+  'product-manager': { name: 'presetProductManagerName', description: 'presetProductManagerDescription' },
+  architect: { name: 'presetArchitectName', description: 'presetArchitectDescription' },
+  develop: { name: 'presetDevelopName', description: 'presetDevelopDescription' },
+  tester: { name: 'presetTesterName', description: 'presetTesterDescription' },
 }
 
 /**

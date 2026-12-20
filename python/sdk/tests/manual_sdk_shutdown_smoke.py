@@ -27,7 +27,7 @@ print(f"close() took {monotonic() - started:.3f}s")
 print("Reply:", result.final_response)
 if result.finish_reason != "completed":
     raise RuntimeError(f"Model turn failed ({result.finish_reason}); check credentials and the session log.")
-print("History files:", list((root / "home" / "sessions").rglob("*.jsonl")))
+print("History files:", list((root / "home" / "instances" / "sdk-minimal" / "sessions").rglob("*.jsonl")))
 
 # Recovery gets a separate budget so its own shutdown does not repeat the test.
 config.shutdown_timeout_seconds = 30.0

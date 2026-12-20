@@ -78,13 +78,13 @@ describe('headless credential policy', { retry: 0 }, () => {
           DEEPSEEK_API_KEY: scenario.launch, DEEPSEEK_BASE_URL: server.baseURL, DSH_TELEMETRY_DISABLED: '1',
         },
         prepare: async (cwd) => {
-          await mkdir(join(cwd, '.dsh'), { recursive: true })
-          await writeFile(join(cwd, '.dsh', '.credentials.yaml'), credentials, { mode: 0o600 })
+          await mkdir(join(cwd, '.dsh', 'instances', 'headless'), { recursive: true })
+          await writeFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), credentials, { mode: 0o600 })
           if (scenario.project !== undefined) await writeFile(join(cwd, '.env'), `DEEPSEEK_API_KEY=${scenario.project}\n`)
-          if (scenario.home !== undefined) await writeFile(join(cwd, '.dsh', '.env'), `DEEPSEEK_API_KEY=${scenario.home}\n`)
+          if (scenario.home !== undefined) await writeFile(join(cwd, '.dsh', 'instances', 'headless', '.env'), `DEEPSEEK_API_KEY=${scenario.home}\n`)
         },
         inspect: async (cwd) => {
-          expect(await readFile(join(cwd, '.dsh', '.credentials.yaml'), 'utf8')).toBe(credentials)
+          expect(await readFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), 'utf8')).toBe(credentials)
         },
       })
       expect(result.stdout.trim()).toBe('mock response recovered')
@@ -110,8 +110,8 @@ describe('headless credential policy', { retry: 0 }, () => {
           DEEPSEEK_API_KEY: undefined, DSH_TELEMETRY_DISABLED: '1',
         },
         prepare: async (cwd) => {
-          await mkdir(join(cwd, '.dsh'), { recursive: true })
-          await writeFile(join(cwd, '.dsh', '.credentials.yaml'), credentials, { mode: 0o600 })
+          await mkdir(join(cwd, '.dsh', 'instances', 'headless'), { recursive: true })
+          await writeFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), credentials, { mode: 0o600 })
           await writeFile(join(cwd, 'auth.patch.json'), JSON.stringify([
             { id: 'agent-default-model', config: { provider: 'anthropic', model: 'headless-auth-model' } },
             { id: 'llm-pi-ai', config: { providers: { anthropic: {
@@ -122,7 +122,7 @@ describe('headless credential policy', { retry: 0 }, () => {
           ]))
         },
         inspect: async (cwd) => {
-          expect(await readFile(join(cwd, '.dsh', '.credentials.yaml'), 'utf8')).toBe(credentials)
+          expect(await readFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), 'utf8')).toBe(credentials)
         },
       })
       expect(result.stdout.trim()).toBe('mock response recovered')
@@ -150,7 +150,7 @@ describe('headless credential policy', { retry: 0 }, () => {
         { id: 'llm-pi-ai', name: '@deepseek-ai/dsh-llm-pi-ai', config: { providers: { 'my-gateway': gateway('MY_GATEWAY_API_KEY') } } },
         { id: 'agent-default-model', config: { provider: selected, model: 'headless-auth-model' } },
       ]) + '\n'
-      const profilePatchPath = (cwd: string): string => join(cwd, '.dsh', 'profiles', 'headless', 'cordis.patch.yml')
+      const profilePatchPath = (cwd: string): string => join(cwd, '.dsh', 'instances', 'headless', 'profiles', 'headless', 'cordis.patch.yml')
       const result = await runLoaderSmoke({
         label: `headless deployment provider row: ${name}`,
         tempDirPrefix: 'headless-deployment-rows-', binScript, tsconfigPath, sourceImport: 'tsx/esm',
@@ -161,10 +161,10 @@ describe('headless credential policy', { retry: 0 }, () => {
           DEEPSEEK_API_KEY: undefined, DSH_TELEMETRY_DISABLED: '1',
         },
         prepare: async (cwd) => {
-          await mkdir(join(cwd, '.dsh', 'profiles', 'headless'), { recursive: true })
+          await mkdir(join(cwd, '.dsh', 'instances', 'headless', 'profiles', 'headless'), { recursive: true })
           await writeFile(profilePatchPath(cwd), profilePatch)
           // What a deployment writes: one provider row for each of its routes, in the home patch.
-          await writeFile(join(cwd, '.dsh', 'cordis.patch.yml'), JSON.stringify([{ insert: [{
+          await writeFile(join(cwd, '.dsh', 'instances', 'headless', 'cordis.patch.yml'), JSON.stringify([{ insert: [{
             id: `llm-pi-ai-dsh-hub-${hubRoute}`, name: '@deepseek-ai/dsh-llm-pi-ai/provider',
             config: { provider: hubRoute, ...gateway('HUB_GATEWAY_API_KEY') },
           }] }]))
@@ -198,15 +198,15 @@ describe('headless credential policy', { retry: 0 }, () => {
         processTimeoutMs, expectedExitCode: missing ? 1 : 0,
         env: { DEEPSEEK_API_KEY: empty ? '' : missing ? undefined : launchKey, DEEPSEEK_BASE_URL: server.baseURL, DSH_TELEMETRY_DISABLED: '1' },
         prepare: async (cwd) => {
-          await mkdir(join(cwd, '.dsh'), { recursive: true })
-          await writeFile(join(cwd, '.dsh', '.credentials.yaml'), document, { mode: 0o600 })
+          await mkdir(join(cwd, '.dsh', 'instances', 'headless'), { recursive: true })
+          await writeFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), document, { mode: 0o600 })
           if (empty) await writeFile(join(cwd, '.env'), `DEEPSEEK_API_KEY=${projectKey}\n`)
           if (restoring) await writeFile(join(cwd, 'auth.patch.json'), JSON.stringify(
             ['credentials', 'authorization', 'deepseek-account'].map(id => ({ id, disabled: false })),
           ))
         },
         inspect: async (cwd) => {
-          expect(await readFile(join(cwd, '.dsh', '.credentials.yaml'), 'utf8')).toBe(document)
+          expect(await readFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), 'utf8')).toBe(document)
         },
       })
       if (missing) {
@@ -234,8 +234,8 @@ describe('headless credential policy', { retry: 0 }, () => {
       processTimeoutMs, expectedExitCode: 1,
       env: { DEEPSEEK_API_KEY: undefined, OPENAI_API_KEY: undefined, DSH_TELEMETRY_DISABLED: '1' },
       prepare: async (cwd) => {
-        await mkdir(join(cwd, '.dsh'), { recursive: true })
-        await writeFile(join(cwd, '.dsh', '.credentials.yaml'), credentials, { mode: 0o600 })
+        await mkdir(join(cwd, '.dsh', 'instances', 'headless'), { recursive: true })
+        await writeFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), credentials, { mode: 0o600 })
         await writeFile(join(cwd, 'auth.patch.json'), JSON.stringify([
           { id: 'agent-default-model', config: { provider, model } },
           ...provider === 'openai-codex' ? [{ id: 'llm-pi-ai', config: { providers: {
@@ -244,7 +244,7 @@ describe('headless credential policy', { retry: 0 }, () => {
         ]))
       },
       inspect: async (cwd) => {
-        expect(await readFile(join(cwd, '.dsh', '.credentials.yaml'), 'utf8')).toBe(credentials)
+        expect(await readFile(join(cwd, '.dsh', 'instances', 'headless', '.credentials.yaml'), 'utf8')).toBe(credentials)
       },
     })
     expect(result.stdout).toBe('\n')

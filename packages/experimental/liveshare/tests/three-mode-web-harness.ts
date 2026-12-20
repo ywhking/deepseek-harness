@@ -381,8 +381,8 @@ export interface WebOwner {
 export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOwner> {
   const cwd = options.existingCwd ?? await mkdtemp(join(tmpdir(), 'liveshare-web-'))
   const home = join(cwd, '.dsh')
-  const sessionsRoot = join(home, 'sessions')
-  const profileDir = join(home, 'profiles', 'web')
+  const sessionsRoot = join(home, 'instances', 'web', 'sessions')
+  const profileDir = join(home, 'instances', 'web', 'profiles', 'web')
   // A restart reuses the tree its predecessor wrote, including the profile it composed.
   if (options.existingCwd === undefined) await mkdir(profileDir, { recursive: true })
   // Self-contained: the shipped bundles plus a keyless model. No user profile, personal plugin,

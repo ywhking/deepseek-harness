@@ -25,7 +25,7 @@ const task = {
   deliveryHistory: { earlierRecordsUnavailable: false, records: [{ ...lastDelivery, prompt: record.prompt }] },
 }
 const source = `${JSON.stringify({ unit: { name: 'schedule', version: 1 }, global: null, tables: { tasks: { [id]: task } } }, null, 2)}\n`
-const sourcePath = (root: string) => join(root, 'home', 'storages', 'schedule.json')
+const sourcePath = (root: string) => join(root, 'home', 'instances', 'web', 'storages', 'schedule.json')
 const receipt = { ...lastDelivery, targetSessionId: sessionId }
 const historyRequest = { request: { id, limit: 20 } }
 const expectedHistory = {
@@ -45,7 +45,7 @@ const retainedEntry = (title: string) => expect.objectContaining({
 
 /** Seed the existing domain or the exact bytes a preceding Host edited. */
 async function seed(root: string, bytes = source): Promise<void> {
-  await mkdir(join(root, 'home', 'storages'), { recursive: true })
+  await mkdir(join(root, 'home', 'instances', 'web', 'storages'), { recursive: true })
   await writeFile(sourcePath(root), bytes)
 }
 

@@ -1,0 +1,8 @@
+version: 1
+scenario: architect-profile
+profile: web
+composition: web-architect
+recording: authored
+header:
+  class: web-architect
+  pin: true

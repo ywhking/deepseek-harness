@@ -12,6 +12,10 @@ describe('preset display copy', () => {
     ['ptc', 'presetPtcName', 'presetPtcDescription'],
     ['minimal', 'presetMinimalName', 'presetMinimalDescription'],
     ['cordis', 'presetCordisName', 'presetCordisDescription'],
+    ['product-manager', 'presetProductManagerName', 'presetProductManagerDescription'],
+    ['architect', 'presetArchitectName', 'presetArchitectDescription'],
+    ['develop', 'presetDevelopName', 'presetDevelopDescription'],
+    ['tester', 'presetTesterName', 'presetTesterDescription'],
   ] as const)('localizes the shipped %s preset in English, Chinese, and Japanese', (id, nameKey, descriptionKey) => {
     const preset = { id }
 

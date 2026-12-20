@@ -40,7 +40,7 @@ async function createFixture(modules: Record<string, string>, patches: string): 
   const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-schema-acceptance-')))
   onTestFinished(() => rm(root, { recursive: true, force: true, maxRetries: 3 }))
   const home = join(root, 'home')
-  const profile = join(home, 'profiles', profileName)
+  const profile = join(home, 'instances', profileName, 'profiles', profileName)
   const moduleDir = join(profile, 'node_modules', packageName)
   await mkdir(moduleDir, { recursive: true })
   await writeFile(join(moduleDir, 'package.json'), JSON.stringify({
@@ -95,7 +95,7 @@ async function dump(
     builtBin, '--profile', profileName, format, ...args,
   ], {
     cwd: fixture.root,
-    env: { ...env, DSH_HOME: fixture.home, DSH_TELEMETRY_DISABLED: '1' },
+    env: { ...env, DSH_HOME: fixture.home, DSH_AUTO_INSTALL_DISABLED: '1', DSH_TELEMETRY_DISABLED: '1' },
     extendEnv: false,
     input: '',
     timeout: processTimeoutMs,

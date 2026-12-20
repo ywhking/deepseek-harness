@@ -2,9 +2,12 @@
 #
 # Start the deployed dsh service and print the Web URL.
 #
-#   ./start.sh
+#   ./start.sh                     # start the configured profile (default web)
+#   ./start.sh product-manager     # start another Web profile by name
+#   ./start.sh --profile <name>    # equivalent explicit form
 #
-# The proxy is the only published entry; ./stop.sh stops the service.
+# An argument overrides DSH_PROFILE from .env or the environment. The proxy is
+# the only published entry; ./stop.sh stops the service.
 
 set -euo pipefail
 
@@ -18,10 +21,38 @@ command -v docker >/dev/null 2>&1 || die 'docker is required'
 docker compose version >/dev/null 2>&1 || die 'docker compose (v2) is required'
 [ -f .env ] || die 'run ./config.sh first (install.sh creates .env with defaults)'
 
+profile=${DSH_PROFILE:-}
+if [ -z "$profile" ]; then
+    profile=$(sed -n 's/^DSH_PROFILE=//p' .env | tail -n 1)
+fi
+profile=${profile:-web}
+
+case "$#" in
+    0) ;;
+    1)
+        case "$1" in
+            --profile) die '--profile needs a name' ;;
+            --profile=*) profile=${1#--profile=} ;;
+            -*) die "unknown option $1" ;;
+            *) profile=$1 ;;
+        esac
+        ;;
+    2)
+        [ "$1" = --profile ] || die "unexpected arguments: $*"
+        profile=$2
+        ;;
+    *) die 'usage: ./start.sh [--profile <name> | <name>]' ;;
+esac
+[ -n "$profile" ] || die 'profile name must not be empty'
+case "$profile" in
+    *[!A-Za-z0-9._-]*|.|..|node_modules) die "invalid profile name: $profile" ;;
+esac
+export DSH_PROFILE="$profile"
+
 proxy_port=$(sed -n 's/^DSH_PROXY_PORT=//p' .env | tail -n 1)
 [ -n "$proxy_port" ] || proxy_port=8080
 
-say 'starting the service'
+say "starting the service (profile: $profile)"
 if ! docker compose up --detach; then
     die 'compose did not start the service; check DSH_IMAGE in .env and whether install.sh loaded that image'
 fi

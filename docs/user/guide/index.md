@@ -32,11 +32,26 @@ Start a session and send:
 
 The agent can read and edit workspace files, run commands, delegate work, and maintain a plan. The Web UI asks before operations that require approval under the active permission policy.
 
+## Run multiple instances
+
+Every profile launch runs in its own instance: `dsh web` uses the instance name `web` and its Harness home `$DSH_HOME/instances/web`. To run two instances of the same profile side by side, give each a distinct instance name and port:
+
+```sh
+dsh web --instance alpha --port 3081
+dsh web --instance beta --port 3082
+```
+
+Each instance keeps its own Harness home at `$DSH_HOME/instances/<name>`, including its own profiles, plugins, credentials, sessions, settings, logs, and cache. Omitting `--instance`, or passing it without a name, uses the profile name as the instance name. Two Web instances cannot share a port; the default port is 3080 unless `--port` changes it.
+
 ## Continue
 
 - [Configure models](./providers.md)
 - [Import DeepSeek chats](./deepseek-chat-import.md)
 - [Use computer use](./computer-use.md)
+- [Use the Product Manager profile](./product-manager.md)
+- [Use the Architect profile](./architect.md)
+- [Use the Develop profile](./develop.md)
+- [Use the Tester profile](./tester.md)
 - [Send messages between Sessions](../session-control.md)
 - [Use the Python SDK](./python-sdk.md)
 - [Publish the Web UI behind a reverse proxy](./public-deployments.md)

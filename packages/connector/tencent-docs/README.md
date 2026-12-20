@@ -54,7 +54,7 @@ The page follows the account through the [`connectorAccounts` Remote](../../clie
 
 ### Turn off and uninstall
 
-Turning the row off in Plugin Manager, or uninstalling the package, ends the registration: the Tencent Docs tools leave the model's tool set, and the saved grant stays in the credentials store, so reinstalling reuses it. To remove the grant, sign out while the plugin is loaded, or delete the `mcp-client/tencent-docs` record from `$DSH_HOME/.credentials.yaml` as the [local credentials provider](../../credentials/credentials-local/README.md) documents.
+Turning the row off in Plugin Manager, or uninstalling the package, ends the registration: the Tencent Docs tools leave the model's tool set, and the saved grant stays in the credentials store, so reinstalling reuses it. To remove the grant, sign out while the plugin is loaded, or delete the `mcp-client/tencent-docs` record from `$DSH_HOME/instances/<instance>/.credentials.yaml` as the [local credentials provider](../../credentials/credentials-local/README.md) documents.
 
 ### Configure
 

@@ -67,6 +67,15 @@ async function refused(call: Promise<unknown>): Promise<{ code: string; message:
   throw new Error('the call was expected to be refused')
 }
 
+describe('directoryPicker capability Remote', () => {
+  it('reports the composed backend interaction kind', async () => {
+    const native = await harness()
+    expect(native.capability()).toBe('native')
+    const browse = await harness(BROWSE_STUB)
+    expect(browse.capability()).toBe('browse')
+  })
+})
+
 describe('directoryPicker pick Remote', () => {
   it('answers the selected path or the operator\'s cancellation', async () => {
     const selected = await harness({ kind: 'native', pick: async () => '/tmp/project' })

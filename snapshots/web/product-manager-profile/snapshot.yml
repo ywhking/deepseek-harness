@@ -1,0 +1,8 @@
+version: 1
+scenario: product-manager-profile
+profile: web
+composition: web-product-manager
+recording: authored
+header:
+  class: web-product-manager
+  pin: true

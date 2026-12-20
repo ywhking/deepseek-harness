@@ -2,6 +2,7 @@
 
 import type { ChildProcess } from 'node:child_process'
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { request as httpRequest } from 'node:http'
 import { createRequire } from 'node:module'
@@ -65,16 +66,19 @@ function cleanEnvironment(root: string, dshHome: string): NodeJS.ProcessEnv {
 }
 
 /** Start the public source CLI and wait for its authenticated readiness URL. */
-async function startWeb(root: string, dshHome: string, port: number): Promise<RunningWeb> {
+async function startWeb(root: string, dshHome: string, port: number, instance?: string): Promise<RunningWeb> {
+  const env = cleanEnvironment(root, dshHome)
+  if (instance !== undefined) delete env.DSH_AGENTS_HOME
+  const args = instance === undefined
+    ? ['web', '--no-open', '--port', String(port)]
+    : ['web', '--instance', instance, '--no-open', '--port', String(port)]
   const child = spawn(process.execPath, [
     '--import', TSX_LOADER,
     DSH_SOURCE_BIN,
-    'web',
-    '--no-open',
-    '--port', String(port),
+    ...args,
   ], {
     cwd: root,
-    env: cleanEnvironment(root, dshHome),
+    env,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let output = ''
@@ -196,7 +200,7 @@ describe('dsh web authentication through the real CLI', () => {
       expect(secondUrl.searchParams.get('token')).not.toBe(firstUrl.searchParams.get('token'))
       expect((await describeSettings(port, secondUrl.host, cookie)).status).toBe(200)
 
-      const credentialMode = (await stat(join(dshHome, '.credentials.yaml'))).mode & 0o777
+      const credentialMode = (await stat(join(dshHome, 'instances', 'web', '.credentials.yaml'))).mode & 0o777
       expect(credentialMode).toBe(0o600)
     } catch (error) {
       const evidence = [first?.output(), second?.output()].filter(value => value !== undefined).join('\n')
@@ -204,6 +208,49 @@ describe('dsh web authentication through the real CLI', () => {
     } finally {
       if (second !== undefined) await stopWeb(second)
       if (first !== undefined) await stopWeb(first)
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  it('isolates two instances of the same web profile on distinct ports', { timeout: 240_000 }, async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dsh-web-instances-'))
+    const baseHome = join(root, '.dsh')
+    const alphaPort = await freePort()
+    const betaPort = await freePort()
+    let alpha: RunningWeb | undefined
+    let beta: RunningWeb | undefined
+    try {
+      const started = await Promise.all([
+        startWeb(root, baseHome, alphaPort, 'alpha'),
+        startWeb(root, baseHome, betaPort, 'beta'),
+      ])
+      alpha = started[0]
+      beta = started[1]
+      expect(new URL(alpha.launchUrl).origin).toBe(`http://127.0.0.1:${String(alphaPort)}`)
+      expect(new URL(beta.launchUrl).origin).toBe(`http://127.0.0.1:${String(betaPort)}`)
+
+      for (const [running, port] of [[alpha, alphaPort], [beta, betaPort]] as const) {
+        const exchange = await fetch(running.launchUrl, { redirect: 'manual' })
+        expect(exchange.status).toBe(303)
+        const cookie = exchange.headers.get('set-cookie')?.split(';', 1)[0]
+        expect(cookie).toBeDefined()
+        const authenticated = await describeSettings(port, new URL(running.launchUrl).host, cookie)
+        expect(authenticated.status).toBe(200)
+      }
+
+      for (const name of ['alpha', 'beta']) {
+        const home = join(baseHome, 'instances', name)
+        expect(existsSync(join(home, 'profiles', 'web', 'package.json'))).toBe(true)
+        expect(existsSync(join(home, '.credentials.yaml'))).toBe(true)
+      }
+      expect(existsSync(join(baseHome, 'profiles'))).toBe(false)
+      expect(existsSync(join(baseHome, '.credentials.yaml'))).toBe(false)
+    } catch (error) {
+      const evidence = [alpha?.output(), beta?.output()].filter(value => value !== undefined).join('\n')
+      throw new Error(`${error instanceof Error ? error.message : String(error)}\n${redact(evidence)}`, { cause: error })
+    } finally {
+      if (beta !== undefined) await stopWeb(beta)
+      if (alpha !== undefined) await stopWeb(alpha)
       await rm(root, { recursive: true, force: true })
     }
   })

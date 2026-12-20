@@ -1,0 +1,8 @@
+version: 1
+scenario: tester-profile
+profile: web
+composition: web-tester
+recording: authored
+header:
+  class: web-tester
+  pin: true

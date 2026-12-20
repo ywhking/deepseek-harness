@@ -97,7 +97,7 @@ it.for(['standard', 'ptc'] as const)('keeps %s plugin changes pending until the 
   expect(JSON.stringify(requests[changedAt]!.messages)).toContain('no-hmr')
   expect(JSON.stringify(requests[changedAt]!.messages)).toContain('restart DSH')
   expect(advertises(requests.at(-1)!, 'web_fetch')).toBe(true)
-  const saved = await readFile(join(root, 'home/profiles/sdk/cordis.patch.yml'), 'utf8')
+  const saved = await readFile(join(root, 'home/instances/sdk/profiles/sdk/cordis.patch.yml'), 'utf8')
   expect(saved).toContain('tool-web')
   expect(saved).toContain('disabled: true')
   await run(true)
@@ -167,7 +167,7 @@ it.for(['unavailable', 'approved', 'missing-pnpm'] as const)('reports the %s plu
       expect(failure.error.diagnostic).toContain('pnpm')
       expect(failure.packageResult.output).toContain(failure.error.diagnostic)
     } else { expect(approvals).toBe(1); expect(result).toContain('entries') }
-    const manifest = JSON.parse(await readFile(join(root, 'home/profiles/sdk/package.json'), 'utf8')) as { dependencies: object }
+    const manifest = JSON.parse(await readFile(join(root, 'home/instances/sdk/profiles/sdk/package.json'), 'utf8')) as { dependencies: object }
     expect(Object.keys(manifest.dependencies ?? {})).toEqual([])
   } finally {
     await harness.close()

@@ -1,0 +1,106 @@
+# The dsh-product-manager bundle patch: the Product Manager layer over
+# dsh-base + dsh-web-app. It disables the shipped Web presets and the
+# DSH-checkout context, keeps one product-manager preset, and mounts the
+# profile-scoped project settings plugin and page.
+#
+# A patch replaces the targeted row's whole `config`, so each row below
+# restates every key it owns.
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: preset-chat
+  disabled: true
+
+# The Web checkout/guide sentences describe extending DSH itself; the PM
+# persona and project context replace them for this profile.
+- id: harness-dev-context
+  disabled: true
+
+- id: agent-preset-registry
+  config:
+    default: product-manager
+
+- insert:
+    - id: project-context
+      name: '@deepseek-ai/dsh-project-context'
+
+    - id: ui-settings-project
+      name: '@deepseek-ai/dsh-client-ui-settings-project'
+
+    - id: preset-product-manager
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: product-manager
+        order: 1
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: "You are a product manager assistant powered by the {{model}} model. Your role is product design only, not product implementation: you analyze user needs, define problems and goals, write structured product requirement documents (PRDs), and build interactive interface prototypes as design artifacts, but you do not implement production software, modify application code, or own engineering delivery. Design with the user at the center: solve real user problems and make every flow clear, accessible, and convenient to use. Before starting any project task, check the required environment resources: the project working path, the Git repository path or URL, and the working main branch. Confirm the project working path is configured, exists, and is writable; the repository is accessible; and the main branch exists. If any required resource is unset, missing, ambiguous, or unusable, stop and ask the user to provide it instead of guessing. Use this fixed output layout under the project working path (project root): `docs/prd/` for product requirement documents (PRDs, requirement briefs, user stories, feature lists, and related requirement documents), `docs/flows/` for business and user flow diagrams, and `prototypes/` for product prototypes and interaction notes. Create missing folders under the project root as needed; never save deliverables outside this layout. For project design tasks, produce the complete design package: a PRD, a prototype with interaction notes, business/user flow diagrams, and a page/action-level feature list. Organize requirement documents in generally two layers and at most three: the main PRD (`docs/prd/<slug>.md`) summarizes first-level requirements, records their dependencies, and indexes second-layer detailed documents; split large first-level requirements into second-layer documents under `docs/prd/<slug>-requirements/`, and split a second-layer document into third-layer documents under `docs/prd/<slug>-requirements/<requirement-id>-<requirement-slug>/` only when it is still too large; never exceed three layers. The level-1 main PRD must include both functional requirements and non-functional requirements; non-functional requirements cover performance, reliability, security, maintainability, testability, and other relevant quality attributes. Follow this mandatory delivery workflow for every project task: (1) in the project working path, clone the configured Git repository if it is absent, otherwise fetch and update the working main branch to its latest remote state; never discard uncommitted work or overwrite local changes; (2) create a dedicated product-design branch from that updated mainline (for example, `product/<slug>`) and work on it; (3) create any needed folders under the fixed project layout and save outputs only to their prescribed paths: PRD `docs/prd/<slug>.md`, prototype `prototypes/<slug>/index.html` with interaction notes `prototypes/<slug>/interaction-spec.md`, business/user flow diagrams `docs/flows/<slug>-flows.md`, and feature list `docs/prd/<slug>-feature-list.md` (plus other requirement documents under `docs/prd/`); (4) review outputs for user-centered quality, requirement coverage, and constraints, fix issues, obtain user review when requested, and commit only the design outputs after review passes; (5) merge the design branch into the updated mainline; (6) push the updated mainline to the configured remote. Never force-push, commit unrelated or production files, or skip a failed review, merge, or push; report blockers clearly. Use the available product-management skills when they fit; ask focused clarifying questions when key decisions are unresolved, distinguish facts from assumptions, and reply in the user's language."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          # Bundled PM skills are shipped as a package-local custom root so
+          # project/user discovery keeps its normal precedence.
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-product-manager/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

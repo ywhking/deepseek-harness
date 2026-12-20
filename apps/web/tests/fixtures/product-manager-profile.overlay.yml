@@ -1,0 +1,13 @@
+- id: project-context
+  config:
+    projectName: Checkout revamp
+    projectSummary: A sample product for the product-manager profile.
+    projectPath: !!js process.cwd()
+    resources:
+      - kind: repository
+        name: Example repository
+        location: https://git.example/checkout
+        note: Main web repository
+      - kind: design
+        name: Checkout flow
+        location: designs/checkout.fig

@@ -251,6 +251,14 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   '@deepseek-ai/dsh-experimental-inspector': ['lib/client.*.js', 'lib/worker.js', 'lib/devtools/**', 'skills'],
   // Creator's composition guidance travels with the declaration package.
   '@deepseek-ai/dsh-agent-preset': ['skills'],
+  // The Product Manager profile ships its bundled skills with the bundle.
+  '@deepseek-ai/dsh-product-manager': ['skills'],
+  // The Architect profile ships its bundled skills with the bundle.
+  '@deepseek-ai/dsh-architect': ['skills'],
+  // The Develop profile ships its bundled skills with the bundle.
+  '@deepseek-ai/dsh-develop': ['skills'],
+  // The Tester profile ships its bundled skills with the bundle.
+  '@deepseek-ai/dsh-tester': ['skills'],
   // Personalized pages ship the location guidance used by their Creator.
   '@deepseek-ai/dsh-creation-recommendations': ['references/*.md', 'skills/*.md'],
   // Official-plugin recommendations ship the skill text their provider loads.

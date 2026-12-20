@@ -251,7 +251,10 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
     const root = mkdtempSync(join(tmpdir(), 'dsh-web-required-bind-'))
     const home = join(root, 'home')
     mkdirSync(home)
-    if (logsBlocked) writeFileSync(join(home, 'logs'), 'blocked')
+    if (logsBlocked) {
+      mkdirSync(join(home, 'instances', 'web'), { recursive: true })
+      writeFileSync(join(home, 'instances', 'web', 'logs'), 'blocked')
+    }
     const blocker = createServer()
     await new Promise<void>((resolve, reject) => {
       const fail = (error: Error): void => { reject(error) }
@@ -306,11 +309,11 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
         expect(result.stderr).toContain('dsh: warning: could not write startup diagnostics:')
         expect(result.stderr).not.toMatch(/Full diagnostics: [^\r\n]/u)
         report = result.stderr.split('Full diagnostics:\n')[1]!
-        expect(readFileSync(join(home, 'logs'), 'utf8')).toBe('blocked')
+        expect(readFileSync(join(home, 'instances', 'web', 'logs'), 'utf8')).toBe('blocked')
       } else {
         const path = /Full diagnostics: ([^\r\n]+)/u.exec(result.stderr)?.[1]
         expect(path).toBeDefined()
-        expect(dirname(path!)).toBe(join(home, 'logs'))
+        expect(dirname(path!)).toBe(join(home, 'instances', 'web', 'logs'))
         report = readFileSync(path!, 'utf8')
       }
       expect(report).toContain("profile: 'web'")

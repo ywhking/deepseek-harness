@@ -27,6 +27,14 @@ export type AgentPresetSettingsKey =
   | 'presetMinimalDescription'
   | 'presetCordisName'
   | 'presetCordisDescription'
+  | 'presetProductManagerName'
+  | 'presetProductManagerDescription'
+  | 'presetArchitectName'
+  | 'presetArchitectDescription'
+  | 'presetDevelopName'
+  | 'presetDevelopDescription'
+  | 'presetTesterName'
+  | 'presetTesterDescription'
   | 'inUse'
   | 'noDescription'
   | 'brokenBadge'
@@ -71,6 +79,18 @@ export const en: Record<AgentPresetSettingsKey, string> = {
   presetMinimalDescription:
     'The agent uses a terminal and image reading, with context compaction. Useful for testing and comparing its basic performance.',
   presetCordisName: 'Creator mode',
+  presetProductManagerName: 'Product manager',
+  presetProductManagerDescription:
+    'Analyze requirements, write PRDs, and build interactive interface prototypes.',
+  presetArchitectName: 'Architect',
+  presetArchitectDescription:
+    'Design system architecture, document module boundaries and interfaces, and maintain code structure.',
+  presetDevelopName: 'Developer',
+  presetDevelopDescription:
+    'Implement features strictly from PRDs and architecture documents, with tests and verification.',
+  presetTesterName: 'Tester',
+  presetTesterDescription:
+    'Verify end-to-end behavior strictly from PRDs and architecture documents, with traceable test cases and reports.',
   presetCordisDescription:
     'Customize DSH through conversation. Let the agent write plugins that add features or UI, or combine tools and prompts to create your own mode.',
 
@@ -120,6 +140,14 @@ export const zh: Record<AgentPresetSettingsKey, string> = {
   presetMinimalName: '极简模式',
   presetMinimalDescription: 'Agent 使用终端和图片读取工具，并支持上下文压缩，适合测试和对比其基础表现。',
   presetCordisName: '创造模式',
+  presetProductManagerName: '产品经理',
+  presetProductManagerDescription: '分析需求、编写产品需求文档并生成可交互的界面原型。',
+  presetArchitectName: '架构师',
+  presetArchitectDescription: '设计系统架构、编写架构描述文档（含模块划分、依赖关系与接口），并维护代码结构。',
+  presetDevelopName: '开发者',
+  presetDevelopDescription: '严格按照产品需求文档与架构设计文档实现功能、编写测试并完成验证。',
+  presetTesterName: '测试工程师',
+  presetTesterDescription: '严格按照产品需求文档与架构设计文档执行端到端测试，产出可追溯的测试用例与测试报告。',
   presetCordisDescription: '用对话定制 DSH：让 Agent 编写插件，添加新功能或界面；也能组合工具和提示词，创建自己的模式。',
 
   inUse: '新任务默认',
@@ -173,6 +201,14 @@ export const ja = {
   'presetMinimalName': '最小モード',
   'presetMinimalDescription': 'エージェントはターミナルと画像読み取りを使用し、コンテキスト圧縮にも対応します。基本的な性能のテストや比較に役立ちます。',
   'presetCordisName': 'クリエイターモード',
+  'presetProductManagerName': 'プロダクトマネージャー',
+  'presetProductManagerDescription': '要件を分析し、PRD を作成し、インタラクティブなインターフェースのプロトタイプを構築します。',
+  'presetArchitectName': 'アーキテクト',
+  'presetArchitectDescription': 'システムアーキテクチャを設計し、モジュールの境界とインターフェースを文書化し、コード構造を維持します。',
+  'presetDevelopName': '開発者',
+  'presetDevelopDescription': 'PRD とアーキテクチャ設計書に厳密に従って機能を実装し、テストと検証を行います。',
+  'presetTesterName': 'テスター',
+  'presetTesterDescription': 'PRD とアーキテクチャ設計書に厳密に従って E2E テストを実行し、追跡可能なテストケースとレポートを作成します。',
   'presetCordisDescription': '会話を通じて DSH をカスタマイズします。機能や UI を追加するプラグインをエージェントに書かせたり、ツールとプロンプトを組み合わせて独自のモードを作成したりできます。',
   'inUse': '新しいタスクの既定',
   'noDescription': '説明はありません。',
@@ -219,6 +255,18 @@ export const es = {
   presetMinimalDescription:
     'El agente utiliza un terminal y lectura de imágenes, con compactación de contexto. Útil para probar y comparar su rendimiento básico.',
   presetCordisName: 'Modo creador',
+  presetProductManagerName: 'Gerente de producto',
+  presetProductManagerDescription:
+    'Analice requisitos, escriba PRD y cree prototipos interactivos de interfaz.',
+  presetArchitectName: 'Arquitecto',
+  presetArchitectDescription:
+    'Diseñe la arquitectura del sistema, documente los límites e interfaces de los módulos y mantenga la estructura del código.',
+  presetDevelopName: 'Desarrollador',
+  presetDevelopDescription:
+    'Implemente funciones siguiendo estrictamente los PRD y los documentos de arquitectura, con pruebas y verificación.',
+  presetTesterName: 'Ingeniero de pruebas',
+  presetTesterDescription:
+    'Verifique el comportamiento de extremo a extremo siguiendo estrictamente los PRD y los documentos de arquitectura, con casos de prueba e informes trazables.',
   presetCordisDescription:
     'Personaliza DSH a través de la conversación. Deje que el agente escriba complementos que agreguen funciones o interfaz de usuario, o combine herramientas e indicaciones para crear su propio modo.',
 
@@ -272,6 +320,18 @@ export const fr = {
   presetMinimalDescription:
     "L'agent utilise un terminal et une lecture d'image, avec compactage du contexte. Utile pour tester et comparer ses performances de base.",
   presetCordisName: 'Mode Créateur',
+  presetProductManagerName: 'Chef de produit',
+  presetProductManagerDescription:
+    'Analysez les exigences, rédigez des PRD et créez des prototypes d’interface interactifs.',
+  presetArchitectName: 'Architecte',
+  presetArchitectDescription:
+    'Concevez l’architecture du système, documentez les limites et interfaces des modules et maintenez la structure du code.',
+  presetDevelopName: 'Développeur',
+  presetDevelopDescription:
+    'Implémentez les fonctionnalités en suivant strictement les PRD et les documents d’architecture, avec tests et vérification.',
+  presetTesterName: 'Testeur',
+  presetTesterDescription:
+    'Vérifiez le comportement de bout en bout en suivant strictement les PRD et les documents d’architecture, avec des cas de test et des rapports traçables.',
   presetCordisDescription:
     "Personnalisez DSH via la conversation. Laissez l'agent écrire des plugins qui ajoutent des fonctionnalités ou une interface utilisateur, ou combinez des outils et des invites pour créer votre propre mode.",
 
@@ -325,6 +385,18 @@ export const de = {
   presetMinimalDescription:
     'Der Agent verwendet ein Terminal und das Lesen von Bildern mit Kontextkomprimierung. Nützlich zum Testen und Vergleichen der Grundleistung.',
   presetCordisName: 'Erstellermodus',
+  presetProductManagerName: 'Produktmanager',
+  presetProductManagerDescription:
+    'Analysieren Sie Anforderungen, erstellen Sie PRDs und bauen Sie interaktive Schnittstellenprototypen.',
+  presetArchitectName: 'Architekt',
+  presetArchitectDescription:
+    'Entwerfen Sie die Systemarchitektur, dokumentieren Sie Modulgrenzen und Schnittstellen und pflegen Sie die Codestruktur.',
+  presetDevelopName: 'Entwickler',
+  presetDevelopDescription:
+    'Implementieren Sie Funktionen streng nach PRDs und Architekturdokumenten, mit Tests und Verifikation.',
+  presetTesterName: 'Tester',
+  presetTesterDescription:
+    'Verifizieren Sie das End-to-End-Verhalten streng nach PRDs und Architekturdokumenten, mit nachvollziehbaren Testfällen und Berichten.',
   presetCordisDescription:
     'Passen Sie DSH durch Gespräche an. Lassen Sie den Agenten Plugins schreiben, die Funktionen oder Benutzeroberflächen hinzufügen, oder kombinieren Sie Tools und Eingabeaufforderungen, um Ihren eigenen Modus zu erstellen.',
 
@@ -378,6 +450,18 @@ export const ru = {
   presetMinimalDescription:
     'Агент использует терминал и чтение изображений, а также поддерживает сжатие контекста. Полезно для тестирования и сравнения его базовой производительности.',
   presetCordisName: 'Режим создателя',
+  presetProductManagerName: 'Менеджер продукта',
+  presetProductManagerDescription:
+    'Анализируйте требования, составляйте PRD и создавайте интерактивные прототипы интерфейса.',
+  presetArchitectName: 'Архитектор',
+  presetArchitectDescription:
+    'Проектируйте архитектуру системы, документируйте границы и интерфейсы модулей и поддерживайте структуру кода.',
+  presetDevelopName: 'Разработчик',
+  presetDevelopDescription:
+    'Реализуйте функции строго по PRD и документам архитектуры, с тестами и проверкой.',
+  presetTesterName: 'Тестировщик',
+  presetTesterDescription:
+    'Проводите сквозное тестирование строго по PRD и документам архитектуры, с отслеживаемыми тест-кейсами и отчётами.',
   presetCordisDescription:
     'Позволяет настраивать DSH в диалоге. Агент может писать плагины, которые добавляют функции или элементы интерфейса, а также комбинировать инструменты и промпты, чтобы создать ваш собственный режим.',
 
@@ -431,6 +515,18 @@ export const pt = {
   presetMinimalDescription:
     'O agente utiliza terminal e leitura de imagens, com compactação de contexto. Útil para testar e comparar seu desempenho básico.',
   presetCordisName: 'Modo criador',
+  presetProductManagerName: 'Gerente de produto',
+  presetProductManagerDescription:
+    'Analise requisitos, escreva PRDs e crie protótipos interativos de interface.',
+  presetArchitectName: 'Arquiteto',
+  presetArchitectDescription:
+    'Projete a arquitetura do sistema, documente os limites e interfaces dos módulos e mantenha a estrutura do código.',
+  presetDevelopName: 'Desenvolvedor',
+  presetDevelopDescription:
+    'Implemente recursos seguindo rigorosamente os PRDs e os documentos de arquitetura, com testes e verificação.',
+  presetTesterName: 'Testador',
+  presetTesterDescription:
+    'Verifique o comportamento de ponta a ponta seguindo rigorosamente os PRDs e os documentos de arquitetura, com casos de teste e relatórios rastreáveis.',
   presetCordisDescription:
     'Personalize DSH por meio de conversa. Deixe o agente escrever plug-ins que adicionem recursos ou UI, ou combine ferramentas e prompts para criar seu próprio modo.',
 

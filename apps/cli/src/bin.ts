@@ -9,6 +9,7 @@
 import { getDshRuntimeVersion, loadLayeredEnv, StartupError } from '@deepseek-ai/dsh-app-boot'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { parseDshArgs } from './args.ts'
+import { enterInstance } from './instance.ts'
 import { reportStartupFailure } from './startup-diagnostics.ts'
 import type { RunProfileOptions } from './profile-boot.ts'
 
@@ -28,6 +29,16 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
   const { manageDesktopProfile, ...profileOptions } = options
   const invocation = parseDshArgs(process.argv.slice(2), version, manageDesktopProfile)
 
+  if (invocation.mode !== 'exit' && invocation.instance !== undefined) {
+    try {
+      enterInstance(invocation.instance)
+    } catch (error) {
+      process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+      process.exitCode = 1
+      return
+    }
+  }
+
   switch (invocation.mode) {
     case 'exit':
       process.exitCode = invocation.exitCode
@@ -38,6 +49,7 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
         await runProfile({
           environment: loadLayeredEnv('dsh'),
           profile: invocation.profile,
+          instance: invocation.instance,
           fromDefaultProfile: invocation.fromDefaultProfile,
           patchFiles: invocation.patches,
           args: invocation.args,
@@ -52,7 +64,7 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
     }
     case 'plugin': {
       const { runPlugin } = await import('./plugin.ts')
-      process.exitCode = await runPlugin(invocation.profile, invocation.args, options.packageManager)
+      process.exitCode = await runPlugin(invocation.profile, invocation.args, options.packageManager, invocation.instance)
       break
     }
     case 'dump-config': {
@@ -62,12 +74,13 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
         invocation.defaultOnly,
         invocation.patches,
         invocation.fromDefaultProfile,
+        invocation.instance,
       )
       break
     }
     case 'dump-config-schema': {
       const { runDumpConfigSchema } = await import('./dump-config-schema.ts')
-      await runDumpConfigSchema(invocation.profile, invocation.patches, invocation.fromDefaultProfile)
+      await runDumpConfigSchema(invocation.profile, invocation.patches, invocation.fromDefaultProfile, invocation.instance)
       break
     }
     default:

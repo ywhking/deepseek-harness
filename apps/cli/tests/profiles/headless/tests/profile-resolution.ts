@@ -64,7 +64,8 @@ export function testProfileResolution(mode: ExampleMode): void {
     const links: string[] = []
     try {
       const home = join(root, 'home')
-      const profileDir = join(home, 'profiles', 'headless')
+      const instanceHome = join(home, 'instances', 'headless')
+      const profileDir = join(instanceHome, 'profiles', 'headless')
       const installedBundle = join(profileDir, 'node_modules', bundleName)
       const bundleDir = layout === 'npm-link' ? join(root, 'work', bundleName) : installedBundle
       const installedBridge = join(bundleDir, 'node_modules', bridgeName)
@@ -101,7 +102,7 @@ export function testProfileResolution(mode: ExampleMode): void {
         }
       }
 
-      const sharedModules = join(home, 'profiles', 'node_modules')
+      const sharedModules = join(instanceHome, 'profiles', 'node_modules')
       const installedPlugin = join(profileDir, 'node_modules', pluginName)
       // npm-link keeps the plugin as a linked root outside the profile tree, so its own node_modules hold the
       // developer's devDependency dsh-tools copy (stale, never read) and the declared dependency's install.

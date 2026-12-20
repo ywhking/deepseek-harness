@@ -59,7 +59,7 @@ DeepSeek Search 与 Fetch API [跟随会话的 DeepSeek 凭据](../../web/web-de
 
 启动变量为空时，请取消导出该变量，让 `.env` 后备生效；已导出的空值会遮蔽后备值。
 
-要恢复存储认证，请把以下行加入 `$DSH_HOME/profiles/headless/cordis.patch.yml` 或 `--patch` 覆盖文件：
+要恢复存储认证，请把以下行加入 `$DSH_HOME/instances/headless/profiles/headless/cordis.patch.yml` 或 `--patch` 覆盖文件：
 
 ```yaml
 - id: credentials

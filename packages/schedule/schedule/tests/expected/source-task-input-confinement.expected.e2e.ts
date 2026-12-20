@@ -37,7 +37,7 @@ it.each(['read-only', 'workspace-write'] as const)(
         materializeProfilePatch(overlay, cwd, 'headless', patches, 0)
       },
       inspect: async (cwd) => {
-        const sessions = join(cwd, '.dsh/sessions')
+        const sessions = join(cwd, '.dsh/instances/headless/sessions')
         const files = latestPersistedSessionPaths(await readdir(sessions, { recursive: true }))
         assert.equal(files.length, 1, 'exactly one private destination Session must persist')
         const file = files[0]!

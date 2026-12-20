@@ -212,7 +212,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       expect(shutdown).toMatchObject({ jsonrpc: '2.0', id: 3, result: {} })
       const exit = await child
       expect(exit.exitCode, `signal=${String(exit.signal)}; stderr=${stderr}`).toBe(0)
-      const sessionsRoot = join(root, '.dsh', 'sessions')
+      const sessionsRoot = join(root, '.dsh', 'instances', 'sdk', 'sessions')
       const files = await readdir(sessionsRoot, { recursive: true })
       // Session logs are JSONL across one zstd frame per batch, header frame
       // first. Decompress frames explicitly: a single call over concatenated
@@ -374,7 +374,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
       })
 
       const profile = JSON.parse(
-        await readFile(join(root, '.dsh', 'profiles', 'sdk-minimal', 'package.json'), 'utf8'),
+        await readFile(join(root, '.dsh', 'instances', 'sdk-minimal', 'profiles', 'sdk-minimal', 'package.json'), 'utf8'),
       ) as { dsh?: { profile?: { bundles?: string[] } } }
       expect(profile.dsh?.profile).toEqual({
         bundles: ['@deepseek-ai/dsh-sdk-minimal'],
@@ -404,7 +404,7 @@ describe('Python SDK dsh profile keyless smoke', () => {
             { type: 'image', source: { type: 'file', file_id: 'file-minimal-image' } },
           ]))
         }
-        const stored = await readdir(join(root, '.dsh', 'attachments', 'v1', 'objects'), { recursive: true })
+        const stored = await readdir(join(root, '.dsh', 'instances', 'sdk-minimal', 'attachments', 'v1', 'objects'), { recursive: true })
         expect(stored.some(file => /[a-f0-9]{64}$/u.test(file))).toBe(true)
       }
       if (editorEnabled) {
@@ -441,9 +441,10 @@ describe('Python SDK dsh profile keyless smoke', () => {
   it.each([false, true])('exits after startup failure with stdin open (logs blocked: %s)', async (blocked) => {
     const root = await mkdtemp(join(tmpdir(), 'dsh-sdk-startup-exit-'))
     const home = join(root, '.dsh')
+    const instanceHome = join(home, 'instances', 'sdk')
     const patch = join(root, 'failure.yml')
-    await mkdir(home)
-    if (blocked) await writeFile(join(home, 'logs'), 'blocked')
+    await mkdir(instanceHome, { recursive: true })
+    if (blocked) await writeFile(join(instanceHome, 'logs'), 'blocked')
     await writeFile(patch, '- id: agent-loop\n  config:\n    maxParallelToolCalls: 0\n')
     const child = execa(launch.command, [
       ...launch.args, '--profile', 'sdk', '--patch', patch,
@@ -467,9 +468,9 @@ describe('Python SDK dsh profile keyless smoke', () => {
         expect(result.stderr).toContain('Full diagnostics:\nWARNING: Raw diagnostics')
         expect(result.stderr.trimEnd()).toMatch(/\}$/u)
       } else {
-        const files = await readdir(join(home, 'logs'))
+        const files = await readdir(join(home, 'instances', 'sdk', 'logs'))
         expect(files).toHaveLength(1)
-        expect(result.stderr).toContain(`Full diagnostics: ${join(home, 'logs', files[0]!)}\n`)
+        expect(result.stderr).toContain(`Full diagnostics: ${join(home, 'instances', 'sdk', 'logs', files[0]!)}\n`)
       }
     } finally {
       child.stdin.end()
@@ -727,7 +728,7 @@ it.each(['unset', 'empty', 'full', 'python-only', 'python-only-patched', 'wrong-
   expect(exit.timedOut).toBe(false)
   expect(exit.signal).toBeUndefined()
   expect(exit.exitCode, stderr).toBe(0)
-  await expect(readFile(join(home, 'dsh-runtimes', 'dsh-primary-runtime', 'runtime.json'))).rejects.toMatchObject({ code: 'ENOENT' })
+  await expect(readFile(join(home, 'instances', 'sdk', 'dsh-runtimes', 'dsh-primary-runtime', 'runtime.json'))).rejects.toMatchObject({ code: 'ENOENT' })
 })
 
 it.each(['standard', 'ptc'] as const)('lists and loads the packaged dsh-doc skill through the SDK profile (%s)', async (mode) => {

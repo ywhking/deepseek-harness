@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for develop.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/develop.md
+/use-the-develop-profile:
+  en: 4321d7cfffee9cb1
+  zh: 191a3a672a2372fa
+/use-the-develop-profile/start-the-profile:
+  en: ab435a19ea1bd3be
+  zh: d405863148d37252
+/use-the-develop-profile/configure-the-project:
+  en: a6faa5c343ba54c5
+  zh: a279a28be2cb91df
+/use-the-develop-profile/environment-check:
+  en: fc6310d47574a6b9
+  zh: b0e1343266014b2d
+/use-the-develop-profile/source-documents:
+  en: 6198f9af7db455ee
+  zh: 0ae3d632614a5ec7
+/use-the-develop-profile/development-directory-layout:
+  en: 6bdd3d3e0ceca85a
+  zh: e1eea01d810bb2fe
+/use-the-develop-profile/development-deliverables:
+  en: d034b9ebfd0773c8
+  zh: 01cb3d604f9f5951
+/use-the-develop-profile/development-delivery-workflow:
+  en: 2c2809853aa0d3a7
+  zh: 75b99af4f6d95c78
+/use-the-develop-profile/use-the-bundled-skills:
+  en: 12fa3b0b8337c5be
+  zh: 0ad8073144fe78a7
+/use-the-develop-profile/continue:
+  en: 10e6523739d7bd51
+  zh: f626514477d8d0c8

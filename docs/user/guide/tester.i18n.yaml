@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for tester.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/tester.md
+/use-the-tester-profile:
+  en: 516beea8526753f5
+  zh: a7556be34077186b
+/use-the-tester-profile/start-the-profile:
+  en: e13fa43632d66619
+  zh: 29087960a9baf227
+/use-the-tester-profile/configure-the-project:
+  en: a6faa5c343ba54c5
+  zh: a279a28be2cb91df
+/use-the-tester-profile/environment-check:
+  en: e5323ddf1be3213a
+  zh: 9300d79334683628
+/use-the-tester-profile/source-documents:
+  en: 38f2cdc0b8678fba
+  zh: 76ef9b49f42c332d
+/use-the-tester-profile/testing-directory-layout:
+  en: d80d7bb61db28f0c
+  zh: 798334925e60acc3
+/use-the-tester-profile/testing-deliverables:
+  en: 974246b4407a92aa
+  zh: 5f1fb00feb320095
+/use-the-tester-profile/testing-delivery-workflow:
+  en: 4a0f95ad7bd23939
+  zh: 7e22c55e2b3ca263
+/use-the-tester-profile/use-the-bundled-skills:
+  en: a54eec8e086b1cd4
+  zh: 77eeaca6fcf1f2dc
+/use-the-tester-profile/continue:
+  en: 544b5c109bf8675a
+  zh: 5fb6b5f2ffa521f8

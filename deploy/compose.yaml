@@ -15,7 +15,7 @@ services:
     container_name: ${DSH_CONTAINER_NAME:-dsh}
     restart: unless-stopped
     command:
-      - web
+      - "${DSH_PROFILE:-web}"
       - --trusted-host
       - ${DSH_TRUSTED_HOST:-localhost}
       - --public-url

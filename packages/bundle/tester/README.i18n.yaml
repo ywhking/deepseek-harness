@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/tester/README.md
+/:
+  en: f902e4fed9154f45
+  zh: 7952f2bda4d4d5a0
+/deepseek-ai-dsh-tester:
+  en: 7eba924d7bcae394
+  zh: 426db40fbbd36f0f
+/deepseek-ai-dsh-tester/summary:
+  en: 90b75ad0dc56ddd7
+  zh: 86882a7653544723
+/deepseek-ai-dsh-tester/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 864ebf575382a180
+/deepseek-ai-dsh-tester/use-this-package:
+  en: 858f909999ba5fa5
+  zh: d2a876d735d64b5f
+/deepseek-ai-dsh-tester/use-this-package/bundled-skills:
+  en: 70fa6864f6faa636
+  zh: e644e87a78e4f424
+/deepseek-ai-dsh-tester/use-this-package/project-settings:
+  en: 68a3ac92e7f0912f
+  zh: 4bd1fe3ebb6ac14a
+/deepseek-ai-dsh-tester/use-this-package/project-directory-layout:
+  en: 746198519f379049
+  zh: e896ad340100e6bd
+/deepseek-ai-dsh-tester/use-this-package/testing-deliverables:
+  en: f16c52a1a464a470
+  zh: 4bcd4203099d564c
+/deepseek-ai-dsh-tester/use-this-package/testing-delivery-workflow:
+  en: 1b9889c24c94a319
+  zh: cdefac453a66b687
+/deepseek-ai-dsh-tester/understand-the-implementation:
+  en: 70090b77afc717ab
+  zh: 3df9ba2f98c10b85
+/deepseek-ai-dsh-tester/understand-the-implementation/source-map:
+  en: b365ba55303c6a5b
+  zh: b1c008500d6acca2
+/deepseek-ai-dsh-tester/further-exploration:
+  en: 16f2e70e92a78e41
+  zh: 6aa4459fce825430
+/deepseek-ai-dsh-tester/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-tester/model-experience/tester-preset:
+  en: d70fab45a11b3731
+  zh: ca1ba9fa511cd96c
+/deepseek-ai-dsh-tester/model-experience/tester-preset/what-the-model-sees:
+  en: 3db0e498b66a7e30
+  zh: 1a441f722370014e
+/deepseek-ai-dsh-tester/model-experience/tester-preset/what-the-model-sees/persona-prefix:
+  en: 03432eed0cd64e5a
+  zh: 5b943708e3ae6116
+/deepseek-ai-dsh-tester/model-experience/tester-preset/token-effect:
+  en: 684ccbeb9e0cbc13
+  zh: 26f19859446d1c0b
+/deepseek-ai-dsh-tester/model-experience/tester-preset/kv-cache-effect:
+  en: 82c1830f8fa096b4
+  zh: b2307663181dee83
+/deepseek-ai-dsh-tester/known-limitations-and-deferred-work:
+  en: 4d195ee8a9a9ae1f
+  zh: 3830b8ad88c92fad
+/deepseek-ai-dsh-tester/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

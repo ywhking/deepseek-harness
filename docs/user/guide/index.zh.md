@@ -32,11 +32,26 @@
 
 Agent（智能体）可以读取和编辑工作区文件、运行命令、委派工作并维护计划。如果根据当前权限策略，某项操作需要审批，Web UI 会先询问你。
 
+## 运行多个实例
+
+每次 profile 启动都在各自的实例中运行：`dsh web` 使用实例名 `web` 及其 Harness home `$DSH_HOME/instances/web`。要在同一台机器上并发运行同一 profile 的两个实例，请为它们指定不同的实例名和端口：
+
+```sh
+dsh web --instance alpha --port 3081
+dsh web --instance beta --port 3082
+```
+
+每个实例都在 `$DSH_HOME/instances/<name>` 下保留自己的 Harness home，包括各自的 profile、插件、凭据、会话、设置、日志与缓存。省略 `--instance` 或只写 `--instance` 而不给名称时，使用 profile 名称作为实例名称。两个 Web 实例不能共用端口；默认端口为 3080，除非用 `--port` 修改。
+
 ## 继续使用
 
 - [配置模型](./providers.zh.md)
 - [导入 DeepSeek 对话](./deepseek-chat-import.zh.md)
 - [使用自动电脑操作](./computer-use.zh.md)
+- [使用产品经理 Profile](./product-manager.zh.md)
+- [使用架构师 Profile](./architect.zh.md)
+- [使用开发者 Profile](./develop.zh.md)
+- [使用测试工程师 Profile](./tester.zh.md)
 - [在 Session 之间发送消息](../session-control.zh.md)
 - [使用 Python SDK](./python-sdk.zh.md)
 - [在反向代理之后发布 Web UI](./public-deployments.zh.md)

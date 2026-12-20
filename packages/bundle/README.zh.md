@@ -25,6 +25,10 @@ kind: "package-group"
 | [`base`](base/README.zh.md) | 基于 base 的 profile 共享核心 | —（仅 patch） |
 | [`acp-app`](acp-app/README.zh.md) | 基于 base、仅用于自动化的 ACP stdio 应用 | 挂载 ACP bridge |
 | [`web-app`](web-app/README.zh.md) | 基于 base 的浏览器应用层 | 挂载多条 Web 配置行 |
+| [`product-manager`](product-manager/README.zh.md) | 基于 base 与 web-app 的产品经理 Profile 层 | 挂载产品经理预设与项目设置 |
+| [`architect`](architect/README.zh.md) | 基于 base 与 web-app 的架构师 Profile 层 | 挂载架构师预设与架构技能 |
+| [`develop`](develop/README.zh.md) | 基于 base 与 web-app 的开发者 Profile 层 | 挂载开发者预设、开发技能与项目设置 |
+| [`tester`](tester/README.zh.md) | 基于 base 与 web-app 的测试工程师 Profile 层 | 挂载测试工程师预设、测试技能与项目设置 |
 | [`headless`](headless/README.zh.md) | 基于 base 的一次性命令行任务应用 | `headless-runner` |
 | [`sdk-app`](sdk-app/README.zh.md) | 基于 base 的 SDK JSON-RPC stdio 应用 | 挂载 SDK 服务器 |
 | [`sdk-preset`](sdk-preset/README.zh.md) | 在 SDK 应用之上挂载 Web 应用的 agent preset | —（仅 patch） |

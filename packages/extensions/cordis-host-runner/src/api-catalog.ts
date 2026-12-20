@@ -1589,6 +1589,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     description: 'Host service backing the generated `ctx.remote.directoryPicker` namespace. The seam it exports is abstract and therefore never a Loader entry of its own, so this controller carries the wire verbs: one composed backend serves either the native chooser or the browse primitives, and a verb the composition cannot serve is refused rather than approximated.',
     methods: [
       {
+        signature: '@Remote(\'capability\') capability(): string',
+        description: 'Report the interaction shape the composed picker serves.',
+        parameters: [],
+        returns: 'the capability kind, such as `native` or `browse`.',
+      },
+      {
         signature: '@Remote(\'pick\') async pick(signal: AbortSignal): Promise<string | null>',
         description: 'Open the host\'s OS chooser for a Remote caller.',
         parameters: [{ name: 'signal', description: 'caller lifetime; abort terminates the chooser.' }],

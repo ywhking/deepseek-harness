@@ -101,5 +101,5 @@ export function apply(ctx) {
     expect(result.timedOut, `${result.stdout}\n${result.stderr}`).toBe(false)
     expect(result.exitCode === 0 || result.signal === 'SIGTERM', result.stderr).toBe(true)
   }
-  expect(globSync('sessions/**/*.jsonl*', { cwd: home })).toEqual([])
+  expect(globSync('instances/web/sessions/**/*.jsonl*', { cwd: home })).toEqual([])
 })

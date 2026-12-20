@@ -139,6 +139,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'terminal/shells': 'owner-only', // owner terminals
   'terminal/watch': 'owner-only', // owner terminals
   'directoryPicker/createDirectory': 'owner-only', // owner filesystem picker
+  'directoryPicker/capability': 'owner-only', // owner filesystem picker
   'directoryPicker/list': 'owner-only', // owner filesystem picker
   'directoryPicker/pick': 'owner-only', // owner filesystem picker
   'workspace/archiveSession': 'owner-only', // owner archives a Session

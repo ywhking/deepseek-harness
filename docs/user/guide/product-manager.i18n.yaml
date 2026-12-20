@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for product-manager.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/user/guide/product-manager.md
+/use-the-product-manager-profile:
+  en: eaf2bfb43fe60e0d
+  zh: 58714f85115b94d7
+/use-the-product-manager-profile/start-the-profile:
+  en: 55cb3f99b010b94b
+  zh: 7b38cc2531fea710
+/use-the-product-manager-profile/configure-the-project:
+  en: 0b7055223c6c9674
+  zh: be1420d597cc9fe9
+/use-the-product-manager-profile/environment-check:
+  en: 559e9fe52490c3a0
+  zh: 385c931dcf4fd952
+/use-the-product-manager-profile/project-directory-layout:
+  en: c4d2c9806b940b9a
+  zh: 768e087bc646080c
+/use-the-product-manager-profile/design-deliverables:
+  en: 7d5e059f9d040062
+  zh: dc9b9061540523b4
+/use-the-product-manager-profile/design-delivery-workflow:
+  en: a335d28505e5ab88
+  zh: 2cc95ee16be947b7
+/use-the-product-manager-profile/use-the-bundled-skills:
+  en: 3f436107bac6cae7
+  zh: 3ae201c6205d1dc5
+/use-the-product-manager-profile/continue:
+  en: 6a7f58007da69d2e
+  zh: 3787fb719161190c

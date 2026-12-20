@@ -16,6 +16,7 @@ import type { DshBundleManifest, DshPackageManifest } from '@deepseek-ai/dsh-pac
 import { INSTALLATION_OWNED_PROFILE_TUPLES, PROFILE_TEMPLATES, RETIRED_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
 import { migrateCuaBundle } from './migrate-cua.ts'
 import { assertBundlePlatform } from './bundle-platform.ts'
+import { assertHomeEntryName } from './entry-name.ts'
 import { evaluatePluginCompatibility, pluginCompatibilityWarning } from './plugin-compatibility.ts'
 import { readProfileVersionExemptions } from './profile-compatibility.ts'
 import { loadOverlayPatches } from './index.ts'
@@ -178,11 +179,7 @@ export interface RuntimeResolution {
  * @returns the absolute profile directory (which may not exist yet).
  */
 export function resolveProfileDir(name: string, home: string = resolveDshHome()): string {
-  if (name === '' || name.includes('/') || name.includes('\\') || name === '.' || name === '..'
-    // Node reserves this name for dependency lookup.
-    || name === 'node_modules') {
-    throw new Error(`dsh: invalid profile name ${JSON.stringify(name)}`)
-  }
+  assertHomeEntryName('profile', name)
   return join(home, PROFILES_DIR, name)
 }
 
@@ -391,17 +388,19 @@ export interface RuntimeResolutionOptions {
   profile?: Profile
   /** Harness home; defaults to {@link resolveDshHome}. */
   home?: string
+  /** Active CLI instance name included in remediation commands. */
+  instance?: string | undefined
 }
 
 /**
  * Compute the runtime resolution without writing module-resolution files.
- * @param options - installation anchor, optional loaded profile, and Harness home.
+ * @param options - installation anchor, optional loaded profile, Harness home, and active instance name.
  * @returns the complete immutable runtime resolution.
  */
 export async function createRuntimeResolution(
   options: RuntimeResolutionOptions,
 ): Promise<ProfileRuntimeResolution> {
-  const { installAnchor, profile, home = resolveDshHome() } = options
+  const { installAnchor, profile, home = resolveDshHome(), instance } = options
   const profilesDir = join(home, PROFILES_DIR)
   const manifest = readOptionalProfileManifest(profile)
   const { packageNames, packageDirs, declarers, versions } = collectInstallationScopePackages(
@@ -416,7 +415,7 @@ export async function createRuntimeResolution(
   const linkedRoots = profile === undefined ? [] : linkedProfileRoots(profile, profilesDir)
   const bundlePlugins = profile === undefined ? { plugins: [], warnings: [] } : mergeBundlePlugins(profile)
   // The Promise return type is the pre-stable API; construction has no asynchronous step.
-  return await Promise.resolve(new ProfileRuntimeResolution({ installAnchor, profileDir: profile?.dir, home }, {
+  return await Promise.resolve(new ProfileRuntimeResolution({ installAnchor, profileDir: profile?.dir, home, instance }, {
     profilesDir,
     profileDir: profile?.dir,
     localPackageNames: Object.freeze(localPackageNames),
@@ -505,6 +504,7 @@ interface ResolutionSource {
   installAnchor: string
   home: string
   profileDir: string | undefined
+  instance?: string | undefined
 }
 
 /**
@@ -546,10 +546,12 @@ export class ProfileRuntimeResolution implements RuntimeResolution {
    * @returns a new resolution for the latest generation.
    */
   computeLatestResolution(): Promise<ProfileRuntimeResolution> {
-    const { installAnchor, home, profileDir } = this.#source
+    const { installAnchor, home, profileDir, instance } = this.#source
     return createRuntimeResolution({
-      installAnchor, home,
-      ...profileDir === undefined ? {} : { profile: loadProfileDirectory('dsh', profileDir, installAnchor) },
+      installAnchor, home, instance,
+      ...profileDir === undefined ? {} : {
+        profile: loadProfileDirectory('dsh', profileDir, installAnchor, { instance }),
+      },
     })
   }
 }
@@ -736,10 +738,11 @@ function packageDirFromAnchor(anchor: string, packageName: string): string | und
  * @param packageName - the bundle's package name from `dsh.profile.bundles`.
  * @param installAnchor - absolute path of a file inside the dsh app package (its package.json).
  * @param profileDir - the profile directory (second anchor).
+ * @param instance - active CLI instance name appended to the remediation command.
  * @returns the bundle package's absolute directory.
  */
 export function resolveBundleDir(
-  binName: string, packageName: string, installAnchor: string, profileDir: string,
+  binName: string, packageName: string, installAnchor: string, profileDir: string, instance?: string,
 ): string {
   for (const anchor of [installAnchor, join(profileDir, 'package.json')]) {
     const dir = packageDirFromAnchor(anchor, packageName)
@@ -747,8 +750,13 @@ export function resolveBundleDir(
   }
   throw new Error(
     `${binName}: cannot resolve profile bundle ${JSON.stringify(packageName)} from the dsh installation or ${profileDir}; `
-    + `run 'dsh plugin --profile ${basename(profileDir)} install' if its dependency is not installed`,
+    + `run '${pluginCommandHint(basename(profileDir), instance, 'install')}' if its dependency is not installed`,
   )
+}
+
+/** Render a plugin-management command for a diagnostic, preserving a non-default active CLI instance. */
+function pluginCommandHint(profile: string, instance: string | undefined, action: string): string {
+  return `dsh plugin --profile ${profile}${instance === undefined || instance === profile ? '' : ` --instance ${instance}`} ${action}`
 }
 
 /**
@@ -762,14 +770,14 @@ export function resolveBundleDir(
  * @param binName - the diagnostic prefix on thrown errors.
  * @param dir - absolute profile package directory.
  * @param installAnchor - absolute path of the owning dsh app's package.json.
- * @param options - `userLayer: false` skips reading `cordis.patch.yml`.
+ * @param options - `userLayer: false` skips reading `cordis.patch.yml`; `instance` names the active CLI instance for remediation hints.
  * @returns the successfully loaded bundle layers and optional user patch layer.
  */
 export function loadProfileDirectory(
   binName: string,
   dir: string,
   installAnchor: string,
-  options: { userLayer?: boolean } = {},
+  options: { userLayer?: boolean; instance?: string | undefined } = {},
 ): Profile {
   const manifest = dropRetiredBundles(dir, migrateCuaBundle(dir, readProfileManifest(binName, dir),
     () => resolveBundleDir(binName, '@deepseek-ai/dsh-web-app', installAnchor, dir)))
@@ -779,7 +787,7 @@ export function loadProfileDirectory(
   const exemptions = bundles.length === 0 ? {} : readProfileVersionExemptions(dir)
   for (const packageName of bundles) {
     try {
-      const packageDir = resolveBundleDir(binName, packageName, installAnchor, dir)
+      const packageDir = resolveBundleDir(binName, packageName, installAnchor, dir, options.instance)
       const bundleManifest = readProfileManifest(binName, packageDir)
       const bundle = bundleManifest.dsh?.bundle
       if (bundle === undefined) {
@@ -813,12 +821,12 @@ export function loadProfileDirectory(
  * @param home - the Harness home; defaults to {@link resolveDshHome}.
  * @param options - `userLayer: false` skips reading `cordis.patch.yml`, so a
  * bundles-only consumer (`--dump-default-config`, a recovery diagnostic)
- * cannot fail on a broken user layer.
+ * cannot fail on a broken user layer; `instance` names the active CLI instance for remediation hints.
  * @returns the loaded profile (empty `patches` when the user layer is skipped).
  */
 export function loadProfile(
   binName: string, name: string, installAnchor: string, home: string = resolveDshHome(),
-  options: { userLayer?: boolean } = {},
+  options: { userLayer?: boolean; instance?: string | undefined } = {},
 ): Profile {
   const dir = resolveProfileDir(name, home)
   if (!existsSync(join(dir, 'package.json'))) {
@@ -827,7 +835,7 @@ export function loadProfile(
       : undefined
     if (template === undefined) {
       throw new Error(
-        `${binName}: profile ${JSON.stringify(name)} does not exist; create it with 'dsh plugin --profile ${name} add <package>'`,
+        `${binName}: profile ${JSON.stringify(name)} does not exist; create it with '${pluginCommandHint(name, options.instance, 'add <package>')}'`,
       )
     }
     initProfile(dir, template.bundles)

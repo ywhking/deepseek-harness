@@ -25,6 +25,10 @@ This group maps the installable patch layers used by `dsh --profile`. Each packa
 | [`base`](base/README.md) | Shared core for base-backed profiles | — (patch only) |
 | [`acp-app`](acp-app/README.md) | Automation-only ACP stdio application over base | mounts the ACP bridge |
 | [`web-app`](web-app/README.md) | Browser application layer over base | mounts Web rows |
+| [`product-manager`](product-manager/README.md) | Product Manager profile layer over base and web-app | mounts the PM preset and project settings |
+| [`architect`](architect/README.md) | Architect profile layer over base and web-app | mounts the architect preset and architecture skills |
+| [`develop`](develop/README.md) | Develop profile layer over base and web-app | mounts the developer preset, development skills, and project settings |
+| [`tester`](tester/README.md) | Tester profile layer over base and web-app | mounts the tester preset, testing skills, and project settings |
 | [`headless`](headless/README.md) | One-shot command-line task application over base | `headless-runner` |
 | [`sdk-app`](sdk-app/README.md) | SDK JSON-RPC stdio application over base | mounts the SDK server |
 | [`sdk-preset`](sdk-preset/README.md) | The Web app's agent presets over the SDK application | — (patch only) |

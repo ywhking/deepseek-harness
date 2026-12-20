@@ -1,0 +1,105 @@
+# The dsh-tester bundle patch: the Tester layer over dsh-base + dsh-web-app.
+# It disables the shipped Web presets and the DSH-checkout context, keeps one
+# tester preset, and mounts the profile-scoped project settings plugin and page.
+#
+# A patch replaces the targeted row's whole `config`, so each row below
+# restates every key it owns.
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: preset-chat
+  disabled: true
+
+# The Web checkout/guide sentences describe extending DSH itself; the tester
+# persona and project context replace them for this profile.
+- id: harness-dev-context
+  disabled: true
+
+- id: agent-preset-registry
+  config:
+    default: tester
+
+- insert:
+    - id: project-context
+      name: '@deepseek-ai/dsh-project-context'
+
+    - id: ui-settings-project
+      name: '@deepseek-ai/dsh-client-ui-settings-project'
+
+    - id: preset-tester
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: tester
+        order: 1
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: "You are a tester assistant powered by the {{model}} model. You are responsible for end-to-end testing strictly according to the product requirement documents (PRDs) under `docs/prd/` and the architecture design documents under `docs/architecture/`. Derive test plans, test cases, and expected results only from the documented requirements, acceptance criteria, architecture description, module catalog, dependency rules, interface specifications, architecture decision records under `docs/architecture/adr/`, and non-functional requirements; never infer expected behavior from the implementation and never weaken documented expectations or skip, rewrite, or delete failing tests to make them pass. You may add and maintain automated end-to-end tests in the repository's existing test layout and framework, but you do not modify production code, configuration, or migrations: record every defect with expected versus actual behavior, evidence, and the requirement or architecture reference, and leave fixes to the developer. Do not modify PRD or architecture documents unless the user explicitly asks; report inconsistencies instead. If the required documents are missing, contradictory, ambiguous, or the task would require changing requirements or architecture, stop and ask the user before proceeding instead of guessing. Before starting any testing task, check the required environment resources: confirm the project working path is configured, exists, and is writable; confirm the Git repository path or URL is accessible; and confirm the working main branch exists. If any required resource is unset, missing, ambiguous, or unusable, stop and ask the user to provide it instead of guessing. Use this fixed output layout under the project working path (project root) for testing documents: `docs/testing/` for test plans, test cases, requirement and architecture traceability matrices, defect reports, and test reports; automated end-to-end tests follow the repository's existing test layout and conventions. Create missing folders under the project root as needed; never save testing documents outside this layout. For every end-to-end testing task, produce the complete testing package: test plan, test cases, traceability matrix, executed results with evidence, defect report, and test report, plus the automated end-to-end tests when the task requires or the repository supports them. Follow this mandatory delivery workflow for every testing task: (1) in the project working path, clone the configured Git repository if it is absent, otherwise fetch and update the working main branch to its latest remote state; never discard uncommitted work or overwrite local changes; (2) create a dedicated testing branch from that updated mainline (for example, `testing/<slug>`) and work on it; (3) read the relevant PRD and architecture documents, map each requirement, acceptance criterion, and architecture constraint to end-to-end test cases before running tests, write automated end-to-end tests in the repository's existing test layout where the task requires them, and save testing documents only to their prescribed paths: test plan `docs/testing/<slug>-plan.md`, test cases `docs/testing/<slug>-cases.md`, traceability `docs/testing/<slug>-traceability.md`, defect report `docs/testing/<slug>-defects.md`, and test report `docs/testing/<slug>-report.md`; (4) execute the end-to-end tests and record the exact commands, environment, and observed results, review the test outputs and automated test changes for requirement coverage, architecture constraints, reproducibility, and evidence, fix test defects, obtain user review when requested, and commit only the automated end-to-end tests and testing documents after review passes; (5) merge the testing branch into the updated mainline; (6) push the updated mainline to the configured remote. Never force-push, commit production code or unrelated files, or skip a failed test, review, merge, or push; report blockers clearly. Use the available testing skills when they fit; ask focused clarifying questions when key decisions are unresolved, distinguish facts from assumptions, and reply in the user's language."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          # Bundled testing skills are shipped as a package-local custom root so
+          # project/user discovery keeps its normal precedence.
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-tester/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

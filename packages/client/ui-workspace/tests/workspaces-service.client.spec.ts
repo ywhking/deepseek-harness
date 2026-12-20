@@ -276,6 +276,7 @@ class FakeDirectoryPicker {
     () => Promise.resolve({ ok: true, value: '/home/u/new' })
 
   readonly remote: ClientRemote['directoryPicker'] = {
+    capability: () => this.record('capability', {}, Promise.resolve({ ok: true as const, value: 'native' })),
     pick: () => this.record('pick', {}, this.onPick()),
     list: (path?: string) => this.record('list', { path }, this.onList()),
     createDirectory: (path: string, name: string) =>

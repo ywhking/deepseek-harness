@@ -12,7 +12,7 @@ const version = (JSON.parse(readFileSync(new URL('../package.json', import.meta.
 it('refuses incompatible installation and startup until an exact risk exemption is granted', async () => {
   const home = mkdtempSync(join(tmpdir(), 'dsh-compatibility-cli-'))
   onTestFinished(() => { rmSync(home, { recursive: true, force: true }) })
-  const profile = join(home, 'profiles', 'compatibility')
+  const profile = join(home, 'instances', 'compatibility', 'profiles', 'compatibility')
   const source = join(home, 'fixture-plugin')
   mkdirSync(profile, { recursive: true })
   mkdirSync(source)

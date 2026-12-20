@@ -131,7 +131,7 @@ function createProfileLifecycleFixture(): ProfileLifecycleFixture {
     type: 'module',
     dsh: { bundle: { patch: './cordis.patch.yml' } },
   }, undefined, 2))
-  const profileDir = join(home, 'profiles', 'lifecycle')
+  const profileDir = join(home, 'instances', 'lifecycle', 'profiles', 'lifecycle')
   mkdirSync(join(profileDir, 'node_modules'), { recursive: true })
   writeFileSync(join(profileDir, 'package.json'), JSON.stringify({
     name: 'dsh-profile-lifecycle',
@@ -203,7 +203,7 @@ function createEnvironmentProbeProfile(home: string, project: string): void {
     '}',
     '',
   ].join('\n'))
-  const profileDir = join(home, 'profiles', 'environment-probe')
+  const profileDir = join(home, 'instances', 'environment-probe', 'profiles', 'environment-probe')
   mkdirSync(profileDir, { recursive: true })
   writeFileSync(join(profileDir, 'package.json'), JSON.stringify({
     name: 'dsh-profile-environment-probe',
@@ -237,7 +237,7 @@ interface StartupFixture {
  */
 function createStartupFixture(): StartupFixture {
   const home = mkdtempSync(join(tmpdir(), 'dsh-profile-startup-'))
-  const profileDir = join(home, 'profiles', 'startup')
+  const profileDir = join(home, 'instances', 'startup', 'profiles', 'startup')
   // Written straight into the installed location: a row module resolves its
   // own imports from where it is installed, and only inside the profile does
   // Node's parent walk reach the installation fallback these plugins need.
@@ -317,9 +317,9 @@ function createStartupFixture(): StartupFixture {
   return {
     home,
     ready: join(home, 'ready'),
-    echo: join(home, 'config-echo'),
+    echo: join(home, 'instances', 'startup', 'config-echo'),
     interrupt: join(home, 'interrupt'),
-    witness: join(home, 'witness'),
+    witness: join(home, 'instances', 'startup', 'witness'),
   }
 }
 
@@ -719,7 +719,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(created.stderr).toBe('')
       expect(created.stdout).toContain('Usage: dsh --profile web')
 
-      const dir = join(home, 'profiles', 'rescue')
+      const dir = join(home, 'instances', 'rescue', 'profiles', 'rescue')
       const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
         dependencies: Record<string, string>
         dsh: { profile: { bundles: string[] } }
@@ -761,7 +761,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       )
       expect(failed.code).toBe(1)
       expect(failed.stderr).toContain('--port must be a number')
-      expect(existsSync(join(home, 'profiles', 'rescue', 'package.json'))).toBe(true)
+      expect(existsSync(join(home, 'instances', 'rescue', 'profiles', 'rescue', 'package.json'))).toBe(true)
 
       const retried = await runBuiltBin(
         ['rescue', '--help'],
@@ -784,8 +784,8 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
     })
     const home = mkdtempSync(join(tmpdir(), 'dsh-home-environment-'))
     const project = mkdtempSync(join(tmpdir(), 'dsh-home-project-'))
-    writeFileSync(join(home, '.credentials.yaml'), `version: 1\nrefs:\n  DEEPSEEK_API_KEY: ${apiKey}\n`, { mode: 0o600 })
     createEnvironmentProbeProfile(home, project)
+    writeFileSync(join(home, 'instances', 'environment-probe', '.credentials.yaml'), `version: 1\nrefs:\n  DEEPSEEK_API_KEY: ${apiKey}\n`, { mode: 0o600 })
     try {
       const result = await runBuiltBin(
         ['--profile', 'environment-probe'],
@@ -852,8 +852,8 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
   it('fully settles a custom profile, hot-reloads its patch layer with removal reverting, and disposes on a signal', async () => {
     const fixture = createProfileLifecycleFixture()
     const child = startProfileLifecycle(fixture)
-    const profilePatch = join(fixture.home, 'profiles', 'lifecycle', 'cordis.patch.yml')
-    const configFile = join(fixture.home, 'config-echo')
+    const profilePatch = join(fixture.home, 'instances', 'lifecycle', 'profiles', 'lifecycle', 'cordis.patch.yml')
+    const configFile = join(fixture.home, 'instances', 'lifecycle', 'config-echo')
     try {
       await waitForFile(fixture.settled)
       // The YAML HMR entry applies the patch and awaits the replaced plugin.
@@ -876,7 +876,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       // The home-level user layer ($DSH_HOME/cordis.patch.yml) is live too
       // and outranks the per-profile layer.
       rmSync(fixture.ready)
-      writeFileSync(join(fixture.home, 'cordis.patch.yml'), [
+      writeFileSync(join(fixture.home, 'instances', 'lifecycle', 'cordis.patch.yml'), [
         '- id: profile-lifecycle-fixture',
         '  config:',
         '    generation: home',
@@ -902,7 +902,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
 
   it('recomposes bundle selections after a shared profile transaction releases its lock', async () => {
     const fixture = createProfileLifecycleFixture()
-    const dir = join(fixture.home, 'profiles', 'lifecycle')
+    const dir = join(fixture.home, 'instances', 'lifecycle', 'profiles', 'lifecycle')
     const manifestPath = join(dir, 'package.json')
     const bundleDir = join(dir, 'node_modules', 'extra-bundle')
     const mounted = join(fixture.home, 'extra-mounted')
@@ -949,10 +949,10 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
 
   it('coordinates source-module replacement and profile patches through dsh-hmr', async () => {
     const fixture = createProfileLifecycleFixture()
-    const dir = join(fixture.home, 'profiles', 'lifecycle')
+    const dir = join(fixture.home, 'instances', 'lifecycle', 'profiles', 'lifecycle')
     const source = join(fixture.home, 'lifecycle-bundle', 'plugin.mjs')
     const mounted = join(fixture.home, 'module-reloaded')
-    const echo = join(fixture.home, 'config-echo')
+    const echo = join(fixture.home, 'instances', 'lifecycle', 'config-echo')
     const original = readFileSync(source, 'utf8')
       .replace('void ctx.loader.await().then', 'ctx.appReady.onReady')
       + "\nexport const inject = ['hmr', 'appReady']\n"
@@ -1026,7 +1026,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
     try {
       await waitForFile(fixture.ready)
       expect(readFileSync(fixture.echo, 'utf8')).toBe('bundle-default')
-      expect(existsSync(join(fixture.home, 'profiles', 'node_modules'))).toBe(false)
+      expect(existsSync(join(fixture.home, 'instances', 'startup', 'profiles', 'node_modules'))).toBe(false)
       requestProfileShutdown(child, fixture)
       expect((await child).exitCode).toBe(0)
     } finally {
@@ -1040,7 +1040,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
     // active, so each config expression reads the same invocation value (a
     // served port does not move back to its composed fallback).
     const fixture = createStartupFixture()
-    const profilePatch = join(fixture.home, 'profiles', 'startup', 'cordis.patch.yml')
+    const profilePatch = join(fixture.home, 'instances', 'startup', 'profiles', 'startup', 'cordis.patch.yml')
     const child = startStartupProfile(fixture, ['--generation', 'flagged'])
     try {
       // Both rows: the waiting one carries the flag value, and the witness is
@@ -1118,7 +1118,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
         env: { DSH_HOME: home },
       })
       expect(result.exitCode).toBe(0)
-      const manifest = JSON.parse(readFileSync(join(home, 'profiles', 'anchor', 'package.json'), 'utf8')) as {
+      const manifest = JSON.parse(readFileSync(join(home, 'instances', 'anchor', 'profiles', 'anchor', 'package.json'), 'utf8')) as {
         dependencies: Record<string, string>
         dsh: { profile: { bundles: string[] } }
       }
@@ -1132,7 +1132,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       )
       expect(removed.code).toBe(0)
       const afterRemove = JSON.parse(
-        readFileSync(join(home, 'profiles', 'anchor', 'package.json'), 'utf8'),
+        readFileSync(join(home, 'instances', 'anchor', 'profiles', 'anchor', 'package.json'), 'utf8'),
       ) as {
         dependencies?: Record<string, string>
         dsh: { profile: { bundles: string[] } }
@@ -1162,7 +1162,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       ], { DSH_HOME: home }, home)
       expect(added.code).toBe(0)
       expect(added.stderr).toContain('ordinary-library declares no dsh.bundle — installed as a plain dependency, not a profile layer')
-      const manifestPath = join(home, 'profiles', 'alias', 'package.json')
+      const manifestPath = join(home, 'instances', 'alias', 'profiles', 'alias', 'package.json')
       const installed = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
         dependencies: Record<string, string>
         dsh: { profile: { bundles: string[] } }
@@ -1192,7 +1192,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
   it('keeps existing dependencies inactive when package metadata gains a bundle declaration', async () => {
     const home = mkdtempSync(join(tmpdir(), 'dsh-plugin-update-'))
     try {
-      const profileDir = join(home, 'profiles', 'up')
+      const profileDir = join(home, 'instances', 'up', 'profiles', 'up')
       const installed = join(profileDir, 'node_modules', 'late-bundle')
       mkdirSync(installed, { recursive: true })
       writeFileSync(join(profileDir, 'package.json'), JSON.stringify({
@@ -1234,7 +1234,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(stdout).toContain("name: '@deepseek-ai/dsh-agent-loop'")
       expect(stdout).toContain('# == @deepseek-ai/dsh-base')
       expect(stdout).toContain("name: '@deepseek-ai/dsh-host-webserver'")
-      expect(existsSync(join(home, 'profiles', 'node_modules'))).toBe(false)
+      expect(existsSync(join(home, 'instances', 'web', 'profiles', 'node_modules'))).toBe(false)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
     it('creates a custom profile from a shipped template before printing it', async () => {
@@ -1245,7 +1245,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(code).toBe(0)
       expect(stderr).toBe('')
       expect(stdout).toContain('# == @deepseek-ai/dsh-web-app')
-      expect(existsSync(join(home, 'profiles', 'rescue', 'package.json'))).toBe(true)
+      expect(existsSync(join(home, 'instances', 'rescue', 'profiles', 'rescue', 'package.json'))).toBe(true)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
     it('rejects an unknown source before creating the target profile', async () => {
@@ -1257,7 +1257,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(stdout).toBe('')
       expect(stderr).toContain('unknown default profile "unknown"')
       expect(stderr).toContain('"web"')
-      expect(existsSync(join(home, 'profiles', 'rescue'))).toBe(false)
+      expect(existsSync(join(home, 'instances', 'rescue', 'profiles', 'rescue'))).toBe(false)
     }, SPAWN_TIMEOUT_MS + 30_000)
 
     it('prints the headless profile without Host or browser layers', async () => {
@@ -1331,7 +1331,7 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       // Auto-init the web profile first, then write its user layer.
       const init = await runBuiltBin(['web', '--dump-default-config'], { DSH_HOME: home })
       expect(init.code).toBe(0)
-      const profilePatch = join(home, 'profiles', 'web', 'cordis.patch.yml')
+      const profilePatch = join(home, 'instances', 'web', 'profiles', 'web', 'cordis.patch.yml')
       writeFileSync(profilePatch, [
         '- id: agent-loop',
         '  config:',
@@ -1360,4 +1360,39 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(stderr).toContain('patch: entry "absent-row" not found')
     }, SPAWN_TIMEOUT_MS * 2 + 30_000)
   })
+
+  it('routes dumps and plugin commands through an isolated instance home', async () => {
+    const base = mkdtempSync(join(tmpdir(), 'dsh-instance-cli-'))
+    try {
+      const dumped = await runBuiltBin(
+        ['web', '--instance', 'alpha', '--dump-default-config'],
+        { DSH_HOME: base, DSH_TELEMETRY_DISABLED: '1' },
+      )
+      expect(dumped.code).toBe(0)
+      expect(dumped.stdout).toContain('# == @deepseek-ai/dsh-web-app')
+      expect(existsSync(join(base, 'instances', 'alpha', 'profiles', 'web', 'package.json'))).toBe(true)
+      expect(existsSync(join(base, 'profiles'))).toBe(false)
+
+      const plugin = await runBuiltBin(
+        ['plugin', '--profile', 'custom', '--instance', 'beta', 'version-exemptions'],
+        { DSH_HOME: base },
+      )
+      expect(plugin.code).toBe(0)
+      expect(plugin.stdout).toBe('{}')
+      expect(existsSync(join(base, 'instances', 'beta', 'profiles', 'custom', 'package.json'))).toBe(true)
+      expect(existsSync(join(base, 'profiles'))).toBe(false)
+
+      const invalid = await runBuiltBin(['web', '--instance', '../escape'], { DSH_HOME: base })
+      expect(invalid.code).toBe(1)
+      expect(invalid.stderr).toContain('invalid instance name')
+      expect(existsSync(join(base, 'escape'))).toBe(false)
+
+      const missing = await runBuiltBin(['missing', '--instance', 'alpha'], { DSH_HOME: base })
+      expect(missing.code).toBe(1)
+      expect(missing.stderr).toContain('profile "missing" does not exist')
+      expect(missing.stderr).toContain('dsh plugin --profile missing --instance alpha add <package>')
+    } finally {
+      rmSync(base, { recursive: true, force: true })
+    }
+  }, SPAWN_TIMEOUT_MS * 3 + 30_000)
 })

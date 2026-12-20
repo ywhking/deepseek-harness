@@ -47,7 +47,7 @@ docker run --detach --publish 3080:3080 --volume dsh-home:/home/node/.dsh dsh
 
 The build installs the workspace and compiles every artifact, so it needs network access to the npm registry, and it reads the checkout's Git commit to stamp the client build. A slow or blocked mirror is replaced with `--build-arg APT_MIRROR=<host>` or `--build-arg NPM_REGISTRY=<url>`; their defaults keep the base image's apt sources and the registry that produced `pnpm-lock.yaml`.
 
-The image seeds its `web` profile with two pinned community plugins: `superpowers-dsh` (default `0.5.0`, override with `--build-arg DSH_SUPERPOWERS_VERSION=<version>`) and `@lijian-ui/dsh-im-gateway` (default `0.3.5`, override with `--build-arg DSH_IM_GATEWAY_VERSION=<version>`). The entrypoint copies the seed profile into `DSH_HOME` when no `web` profile exists yet, so a fresh mounted home starts with both plugins; an existing profile is left unchanged. `@lijian-ui/dsh-im-gateway` is the community fork whose DSH peer range covers 0.2.x; it adds the IM channel settings page to the Web GUI.
+The image seeds its five Web profiles — `web`, `product-manager`, `architect`, `develop`, and `tester` — with two pinned community plugins: `superpowers-dsh` (default `0.5.0`, override with `--build-arg DSH_SUPERPOWERS_VERSION=<version>`) and `@lijian-ui/dsh-im-gateway` (default `0.3.5`, override with `--build-arg DSH_IM_GATEWAY_VERSION=<version>`). The entrypoint copies each seed instance home under `DSH_HOME/instances/<profile>` when that instance does not exist yet, so a fresh mounted home starts with both plugins in all five profiles and pre-seeded containers need no runtime install; existing instances are left unchanged. New custom profiles created from a Web template use the launcher's automatic plugin installation. `@lijian-ui/dsh-im-gateway` is the community fork whose DSH peer range covers 0.2.x; it adds the IM channel settings page to the Web GUI.
 
 The tokenized startup URL is in the container log. Arguments after the image name replace the default command and are forwarded to `dsh`; a Web invocation that names no `--host` also receives the container's own address and `--no-open`, so its remaining listener flags suffice:
 
@@ -56,7 +56,7 @@ docker run --detach --publish 3080:3080 dsh web --public-url https://app.example
 docker run --rm dsh --profile headless "summarize this checkout"
 ```
 
-`DSH_HOME` holds profiles, installed plugins, sessions, and logs; `DSH_WORKSPACE` is the agent's working directory; `DSH_PORT` is the Web listener port (default `3080`), which an explicit `--port` argument overrides. The first two are container paths, so host directories are bound over them without changing the rest of the image:
+`DSH_HOME` holds one instance home per profile under `instances/<profile>`, each with its profiles, installed plugins, sessions, and logs; `DSH_WORKSPACE` is the agent's working directory; `DSH_PORT` is the Web listener port (default `3080`), which an explicit `--port` argument overrides. The first two are container paths, so host directories are bound over them without changing the rest of the image:
 
 ```sh
 docker run --detach --publish 3080:3080 \

@@ -36,6 +36,11 @@ import { installProxyFromEnvironment } from '@deepseek-ai/dsh-http-proxy'
 import { DSH_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { provideCmdline, type AppReady } from '@deepseek-ai/dsh-cmdline'
 import { createProcessShutdown, type ProcessShutdown } from './process-shutdown.ts'
+import {
+  ensureDefaultPlugins,
+  prepareNewProfileAutoInstall,
+  readAutoInstallState,
+} from './auto-install.ts'
 
 const NAME = 'dsh'
 
@@ -187,15 +192,62 @@ export function initializeProfileFromDefault(
  * @param name - the profile name.
  * @param userLayer - `false` skips parsing `cordis.patch.yml` (the default dump).
  * @param fromDefaultProfile - shipped template that replaces the profile before loading it.
+ * @param instance - active CLI instance name, preserved in remediation hints.
  * @returns the loaded profile.
  * @throws when explicit initialization names an unknown template or a shipped target.
  */
-export function prepareProfile(name: string, userLayer = true, fromDefaultProfile?: string): Profile {
+export function prepareProfile(name: string, userLayer = true, fromDefaultProfile?: string, instance?: string): Profile {
+  const profileDir = resolveProfileDir(name, resolveDshHome())
+  const fresh = fromDefaultProfile !== undefined || !existsSync(join(profileDir, 'package.json'))
   if (fromDefaultProfile !== undefined) initializeProfileFromDefault(name, fromDefaultProfile)
-  const profile = loadProfile(NAME, name, INSTALL_ANCHOR, undefined, { userLayer })
+  const profile = loadProfile(NAME, name, INSTALL_ANCHOR, undefined, { userLayer, instance })
   reportSkippedBundles(NAME, profile)
   writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
+  if (fresh) prepareNewProfileAutoInstall(profile.dir)
   return profile
+}
+
+/**
+ * Prepare a profile for an application boot: initialize a fresh shipped or
+ * replaced custom profile, provision default plugins for a new Web profile,
+ * and then load the profile layers.
+ * @param name - the profile name.
+ * @param fromDefaultProfile - shipped template that replaces the named profile before boot.
+ * @param instance - active CLI instance name, preserved in remediation hints.
+ * @returns the loaded profile.
+ */
+async function prepareProfileForRun(
+  name: string,
+  fromDefaultProfile?: string,
+  instance?: string,
+): Promise<Profile> {
+  const home = resolveDshHome()
+  const profileDir = resolveProfileDir(name, home)
+  let fresh = false
+  if (fromDefaultProfile !== undefined) {
+    initializeProfileFromDefault(name, fromDefaultProfile, home)
+    fresh = true
+  } else if (!existsSync(join(profileDir, 'package.json'))) {
+    const template = Object.hasOwn(PROFILE_TEMPLATES, name)
+      ? PROFILE_TEMPLATES[name as keyof typeof PROFILE_TEMPLATES]
+      : undefined
+    if (template !== undefined) {
+      initProfile(profileDir, template.bundles)
+      fresh = true
+    }
+  }
+  if (fresh) prepareNewProfileAutoInstall(profileDir)
+  if (readAutoInstallState(profileDir) === 'pending') {
+    await ensureDefaultPlugins({
+      profile: name,
+      dir: profileDir,
+      instance,
+      installAnchor: INSTALL_ANCHOR,
+      cwd: process.cwd(),
+      home,
+    })
+  }
+  return prepareProfile(name, true, undefined, instance)
 }
 
 /** One profile's patch layers, in application order. */
@@ -218,6 +270,7 @@ interface ComposedProfile {
  * @param patchFiles - `--patch` overlay paths, in argv order.
  * @param fromDefaultProfile - shipped template that replaces the named profile.
  * @param resolvedProfile - application-owned profile and installation.
+ * @param instance - active CLI instance name, preserved in remediation hints.
  * @returns the profile and its patch layers.
  */
 async function composeProfile(
@@ -225,10 +278,13 @@ async function composeProfile(
   patchFiles: readonly string[],
   fromDefaultProfile?: string,
   resolvedProfile?: ResolvedProfileRuntime,
+  instance?: string,
 ): Promise<ComposedProfile> {
-  const profile = resolvedProfile?.profile ?? prepareProfile(name, true, fromDefaultProfile)
+  const profile = resolvedProfile?.profile ?? await prepareProfileForRun(name, fromDefaultProfile, instance)
   if (resolvedProfile !== undefined) writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
-  const resolutionOptions = { installAnchor: resolvedProfile?.installAnchor ?? INSTALL_ANCHOR, profile }
+  const resolutionOptions = {
+    installAnchor: resolvedProfile?.installAnchor ?? INSTALL_ANCHOR, profile, instance,
+  }
   const resolution = await createRuntimeResolution(resolutionOptions)
   reportBundlePluginWarnings(NAME, resolution)
   return { profile, resolution, overlayPaths: patchFiles.map(file => resolve(file)) }
@@ -248,6 +304,8 @@ export interface RunProfileOptions {
   environment: LaunchEnvironmentSnapshot
   /** The profile name to boot. */
   profile: string
+  /** Active CLI instance name, preserved in remediation hints. */
+  instance?: string | undefined
   /** Loaded application profile; bypasses named profile initialization when supplied. */
   resolvedProfile?: ResolvedProfileRuntime | undefined
   /** Shipped template that replaces the named profile before boot. */
@@ -302,7 +360,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
   })()
   try {
     const composed = await composeProfile(
-      options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile,
+      options.profile, options.patchFiles, options.fromDefaultProfile, options.resolvedProfile, options.instance,
     )
     const appReady = createAppReady()
     const shutdown = createProcessShutdown(dispose)

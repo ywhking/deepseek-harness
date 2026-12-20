@@ -21,8 +21,8 @@ describe('dsh run with Agent Teams enabled', () => {
     const cwd = await mkdtemp(join(tmpdir(), 'dsh-agent-team-headless-'))
     try {
       const home = join(cwd, '.dsh')
-      const sessions = join(home, 'sessions')
-      const profileDir = join(home, 'profiles', 'headless')
+      const sessions = join(home, 'instances', 'headless', 'sessions')
+      const profileDir = join(home, 'instances', 'headless', 'profiles', 'headless')
       await mkdir(profileDir, { recursive: true })
       await writeFile(join(profileDir, 'package.json'), JSON.stringify({
         name: 'dsh-profile-headless',

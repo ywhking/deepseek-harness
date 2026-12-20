@@ -44,7 +44,7 @@ export async function observeSourceWrite(log: string, sessionId: SessionId, cwd:
   const sourceMessage = sourceMessages[0]!
   assert.ok(sourceMessage.data.content.some(block => block.type === 'text' && block.text.includes('source_input_json:')))
 
-  const saved = savedSchedule.parse(JSON.parse(await readFile(join(cwd, '.dsh/source-confinement-storage/schedule.json'), 'utf8')))
+  const saved = savedSchedule.parse(JSON.parse(await readFile(join(cwd, '.dsh/instances/headless/source-confinement-storage/schedule.json'), 'utf8')))
   const receipts = saved.tables.tasks['schedule-source-snapshot'].deliveryHistory.records
   assert.deepEqual(receipts, [{ messageId: sourceMessage.data.id, targetSessionId: sessionId }], 'Source receipt must be durable')
   const insertion = events.find(event => event.type === 'agent/inbox/spliced'

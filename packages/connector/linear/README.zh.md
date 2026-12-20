@@ -54,7 +54,7 @@ bundle patch 在 profile 其他层之后插入 `linear` 行。插件需要 `mcpM
 
 ### 停用与卸载
 
-在 Plugin Manager 中关闭该行或卸载本包都会结束注册：Linear 工具从模型的工具集中撤下，已保存的 grant 留在凭据存储中，因此重新安装会复用它。要删除 grant，请在插件加载期间退出登录，或按[本地凭据提供方](../../credentials/credentials-local/README.zh.md)的说明，从 `$DSH_HOME/.credentials.yaml` 中删除 `mcp-client/linear` 记录。
+在 Plugin Manager 中关闭该行或卸载本包都会结束注册：Linear 工具从模型的工具集中撤下，已保存的 grant 留在凭据存储中，因此重新安装会复用它。要删除 grant，请在插件加载期间退出登录，或按[本地凭据提供方](../../credentials/credentials-local/README.zh.md)的说明，从 `$DSH_HOME/instances/<instance>/.credentials.yaml` 中删除 `mcp-client/linear` 记录。
 
 ### 配置
 

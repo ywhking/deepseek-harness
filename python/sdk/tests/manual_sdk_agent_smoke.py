@@ -49,7 +49,7 @@ class MockCompletionHandler(BaseHTTPRequestHandler):
 
 def run_smoke(repo_root: Path, keep_sessions: bool) -> None:
     dsh_home = Path(tempfile.mkdtemp(prefix="dsh-sdk-smoke-home-"))
-    session_root = dsh_home / "sessions"
+    session_root = dsh_home / "instances" / "sdk" / "sessions"
     runtime_entry = repo_root / "apps/cli/src/bin.ts"
     server = ThreadingHTTPServer(("127.0.0.1", 0), MockCompletionHandler)
     thread = threading.Thread(target=server.serve_forever, name="mock-messages-server", daemon=True)

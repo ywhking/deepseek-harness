@@ -48,6 +48,15 @@ export class DirectoryPickerController extends TypertRemoteService {
   }
 
   /**
+   * Report the interaction shape the composed picker serves.
+   * @returns the capability kind, such as `native` or `browse`.
+   */
+  @Remote('capability')
+  capability(): string {
+    return this.ctx.directoryPicker.capability().kind
+  }
+
+  /**
    * Open the host's OS chooser for a Remote caller.
    * @param signal - caller lifetime; abort terminates the chooser.
    * @returns the chosen absolute path, or null when the operator cancels.

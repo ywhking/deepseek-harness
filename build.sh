@@ -14,8 +14,8 @@
 #   NODE_IMAGE     base image for the Dockerfile
 #   APT_MIRROR     Debian mirror for the image build
 #   NPM_REGISTRY   npm registry for the image build
-#   DSH_SUPERPOWERS_VERSION  superpowers-dsh version baked into the web profile
-#   DSH_IM_GATEWAY_VERSION   @lijian-ui/dsh-im-gateway version baked into the web profile
+#   DSH_SUPERPOWERS_VERSION  superpowers-dsh version baked into the seeded profiles
+#   DSH_IM_GATEWAY_VERSION   @lijian-ui/dsh-im-gateway version baked into the seeded profiles
 #   DOCKER_BUILD_FLAGS  extra flags for docker build, for example --network=host
 #
 # Copy dist/ to the target and run install.sh there.

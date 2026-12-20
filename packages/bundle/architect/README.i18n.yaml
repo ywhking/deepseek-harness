@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/architect/README.md
+/:
+  en: 01ecaa0feee756b0
+  zh: 81012338fa57f2e9
+/deepseek-ai-dsh-architect:
+  en: 4d9ffa510ef3b876
+  zh: 54197b61642ff492
+/deepseek-ai-dsh-architect/summary:
+  en: 50b33a45e93fe08f
+  zh: d106fddbb8c35b19
+/deepseek-ai-dsh-architect/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-architect/use-this-package:
+  en: 7c8ff42aeb8e8f1e
+  zh: c2aa2109c532d727
+/deepseek-ai-dsh-architect/use-this-package/bundled-skills:
+  en: 48e114796eb3597e
+  zh: 985938a181fe74f3
+/deepseek-ai-dsh-architect/use-this-package/project-directory-layout:
+  en: 964b1ab7f0ea41cf
+  zh: a396f724612f30ae
+/deepseek-ai-dsh-architect/use-this-package/architecture-deliverables:
+  en: 368ece12b2c157a1
+  zh: 9f0d40ea87041b70
+/deepseek-ai-dsh-architect/use-this-package/architecture-delivery-workflow:
+  en: 52bc6c454868ac0e
+  zh: 2889e81871c755e2
+/deepseek-ai-dsh-architect/understand-the-implementation:
+  en: f72f1e74cbd34dd0
+  zh: bd54d374a43ea486
+/deepseek-ai-dsh-architect/understand-the-implementation/source-map:
+  en: b550d5b7084813a8
+  zh: a46003a7cf542a22
+/deepseek-ai-dsh-architect/further-exploration:
+  en: f1ba028855200d11
+  zh: af6754db1278d4f6
+/deepseek-ai-dsh-architect/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-architect/model-experience/architect-preset:
+  en: df3f9b5cbb1e5804
+  zh: 777acd562b4f2cf4
+/deepseek-ai-dsh-architect/model-experience/architect-preset/what-the-model-sees:
+  en: 2b76e86a1c31c98f
+  zh: 63f06821539062bc
+/deepseek-ai-dsh-architect/model-experience/architect-preset/what-the-model-sees/persona-prefix:
+  en: 03432eed0cd64e5a
+  zh: 5b943708e3ae6116
+/deepseek-ai-dsh-architect/model-experience/architect-preset/token-effect:
+  en: 438f7bc4669f5367
+  zh: 4a025746ccbfb8be
+/deepseek-ai-dsh-architect/model-experience/architect-preset/kv-cache-effect:
+  en: 36d4e3a2ec09b3cb
+  zh: 78e91feb5e8afa0b
+/deepseek-ai-dsh-architect/known-limitations-and-deferred-work:
+  en: 96adb276f270b3b7
+  zh: cd3e96fe41cef1bd
+/deepseek-ai-dsh-architect/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

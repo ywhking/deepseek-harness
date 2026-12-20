@@ -28,12 +28,13 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'dsh-web-failure-matrix-'))
   const home = join(root, 'home')
   mkdirSync(home)
+  mkdirSync(join(home, 'instances', 'web'), { recursive: true })
   const events = join(root, 'events')
   const diagnostics = join(root, 'diagnostics')
   const serverUrl = join(root, 'server-url')
   const states = join(root, 'states')
   const stop = join(root, 'stop')
-  const patch = join(home, 'cordis.patch.yml')
+  const patch = join(home, 'instances', 'web', 'cordis.patch.yml')
   const watcher = join(root, 'watcher.patch.yml')
   // Native delivery remains real; completed writes bypass Chokidar's 50 ms change suppression.
   writeFileSync(watcher, JSON.stringify([{ id: 'hmr', disabled: false, config: {

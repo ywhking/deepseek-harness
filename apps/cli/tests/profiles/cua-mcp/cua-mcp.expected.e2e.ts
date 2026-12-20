@@ -49,7 +49,7 @@ describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
     }) as { serverInfo: { name: string; version: string }; instructions: string; capabilities: object }
     probe.notify('notifications/initialized')
     expect(initialized.serverInfo.name).toBe('dsh_cua')
-    const manifest = JSON.parse(await readFile(join(home, 'profiles', 'cua-mcp', 'package.json'), 'utf8')) as {
+    const manifest = JSON.parse(await readFile(join(home, 'instances', 'cua-mcp', 'profiles', 'cua-mcp', 'package.json'), 'utf8')) as {
       dsh: { profile: { bundles: string[] } }
     }
     expect(manifest.dsh.profile.bundles).toEqual(['@deepseek-ai/dsh-cua-mcp'])
@@ -76,7 +76,7 @@ describe.skipIf(!existsSync(bin))('cua-mcp profile', { retry: 0 }, () => {
     // Without DSH_CUA_WORKSPACE the profile creates its workspace inside the Harness home and starts programs there.
     // Both spellings are resolved: the temporary directory is a symlink on macOS and an 8.3 short name on Windows.
     const programDirectory = await realpath(state.cwd)
-    expect(programDirectory).toBe(await realpath(join(home, 'cua-mcp', 'workspace')))
+    expect(programDirectory).toBe(await realpath(join(home, 'instances', 'cua-mcp', 'cua-mcp', 'workspace')))
     expect(programDirectory).not.toBe(await realpath(launch))
     const image = first.content[1]
     if (image?.type !== 'image') throw new Error('expected an image block')

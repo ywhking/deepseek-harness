@@ -6,6 +6,7 @@ export function profileEnvironment(root: string, baseUrl: string): NodeJS.Proces
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('DSH_')))
   Object.assign(env, {
     DSH_PERMISSION_MODE: 'danger-full-access', DSH_TELEMETRY_DISABLED: '1',
+    DSH_AUTO_INSTALL_DISABLED: '1',
     DSH_AGENTS_HOME: join(root, 'agents'), DSH_PRIMARY_RUNTIME: '',
     DEEPSEEK_API_KEY: 'keyless-profile-test', DEEPSEEK_BASE_URL: baseUrl,
     NODE_OPTIONS: '', NODE_PATH: '',

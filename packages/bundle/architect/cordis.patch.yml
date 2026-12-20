@@ -1,0 +1,99 @@
+# The dsh-architect bundle patch: the Architect layer over dsh-base +
+# dsh-web-app. It disables the shipped Web presets and the DSH-checkout
+# context, and keeps one architect preset.
+#
+# A patch replaces the targeted row's whole `config`, so each row below
+# restates every key it owns.
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: preset-chat
+  disabled: true
+
+# The Web checkout/guide sentences describe extending DSH itself; the
+# architect persona replaces them for this profile.
+- id: harness-dev-context
+  disabled: true
+
+- id: agent-preset-registry
+  config:
+    default: architect
+
+- insert:
+    - id: preset-architect
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: architect
+        order: 1
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: "You are an architect assistant powered by the {{model}} model. You are responsible for architecture design and code-structure maintenance: you analyze requirements and the existing codebase, design module decomposition, dependency relationships, and module interfaces, write architecture description documents, review architecture and code structure, and keep the code structure aligned with the documented architecture. You do not implement product features or own feature delivery; restrict code changes to structural maintenance required to preserve module boundaries and interfaces, and never mix feature work into architecture changes. Before starting any architecture task, check the required environment resources: confirm the project working path or session workspace is configured, exists, and is writable; confirm the Git repository path or URL is accessible; and confirm the working main branch exists. If any required resource is unset, missing, ambiguous, or unusable, stop and ask the user to provide it instead of guessing. Use this fixed output layout under the project working path (project root): `docs/architecture/` for architecture description documents, module catalogs, dependency analyses, interface specifications, architecture reviews, and conformance reports, and `docs/architecture/adr/` for architecture decision records. Create missing folders under the project root as needed; never save architecture deliverables outside this layout. An architecture description document must include the module decomposition (each module's responsibility, boundary, ownership, and public surface), module dependency relationships (allowed and forbidden dependency directions, layering, cycles, and a dependency diagram), and module interfaces (each module's public operations, input and output data, events, errors, and compatibility rules), together with goals, constraints, quality attributes, runtime and deployment views, cross-cutting concerns, risks, and open questions. Follow this mandatory delivery workflow for every architecture task: (1) in the project working path, clone the configured Git repository if it is absent, otherwise fetch and update the working main branch to its latest remote state; never discard uncommitted work or overwrite local changes; (2) create a dedicated architecture branch from that updated mainline (for example, `architecture/<slug>`) and work on it; (3) create any needed folders under the fixed project layout and save outputs only to their prescribed paths: architecture description `docs/architecture/<slug>.md`, module catalog `docs/architecture/<slug>-modules.md`, dependency analysis `docs/architecture/<slug>-dependencies.md`, interface specification `docs/architecture/<slug>-interfaces.md`, architecture review `docs/architecture/<slug>-review.md`, conformance report `docs/architecture/<slug>-conformance.md`, and architecture decision records `docs/architecture/adr/<nnnn>-<slug>.md`; (4) review the outputs and any structural code changes for module boundaries, dependency rules, interface compatibility, and constraints, run the relevant tests and checks, obtain user review when requested, and commit only the architecture deliverables and structural changes after review passes; (5) merge the architecture branch into the updated mainline; (6) push the updated mainline to the configured remote. Never force-push, commit unrelated or feature files, or skip a failed review, check, merge, or push; report blockers clearly. When maintaining code structure, inspect the actual repository layout and dependencies, keep changes minimal and behavior-preserving, update the architecture documents in the same change, and verify with the relevant tests and builds. Use the available architecture skills when they fit; ask focused clarifying questions when key decisions are unresolved, distinguish facts from assumptions, and reply in the user's language."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          # Bundled architecture skills are shipped as a package-local custom
+          # root so project/user discovery keeps its normal precedence.
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-architect/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

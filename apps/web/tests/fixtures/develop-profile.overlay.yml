@@ -1,0 +1,14 @@
+- id: project-context
+  config:
+    projectName: Checkout revamp
+    projectSummary: A sample project for the develop profile.
+    projectPath: !!js process.cwd()
+    resources:
+      - kind: repository
+        name: Example repository
+        location: https://git.example/checkout
+        note: Main web repository
+      - kind: document
+        name: Architecture description
+        location: docs/architecture/checkout.md
+        note: Module boundaries and interfaces

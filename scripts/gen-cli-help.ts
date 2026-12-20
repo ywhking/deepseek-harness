@@ -199,11 +199,13 @@ async function collectHelp(): Promise<HelpPage[]> {
   // Aggregate callers allocate this leaf's children separately from the other running gates.
   const reader = prefetchHelp(async (args, signal) => {
     // Each invocation boots against its own empty Harness and agents homes.
+    // Help generation stays offline and deterministic without provisioning plugins.
     const home = mkdtempSync(join(directory, 'invocation-'))
     const environment = {
       ...process.env,
       DSH_HOME: join(home, 'harness'),
       DSH_AGENTS_HOME: join(home, 'agents'),
+      DSH_AUTO_INSTALL_DISABLED: '1',
       DSH_TELEMETRY_DISABLED: '1',
       NO_COLOR: '1',
     }

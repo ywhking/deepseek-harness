@@ -14,12 +14,12 @@
 - [`dsh`](#dsh)
 - [`dsh plugin`](#dsh-plugin)
 - [`dsh acp`](#dsh-acp)
+- [`dsh architect`](#dsh-architect)
 - [`dsh cua-mcp`](#dsh-cua-mcp)
 - [`dsh headless`](#dsh-headless)
 - [`dsh sdk`](#dsh-sdk)
 - [`dsh sdk-minimal`](#dsh-sdk-minimal)
 - [`dsh sdk-preset`](#dsh-sdk-preset)
-- [`dsh web`](#dsh-web)
 
 <a id="dsh"></a>
 ## `dsh`
@@ -39,7 +39,11 @@ Arguments:
 
 Options:
   -V, --version                  output the version number
-  --profile <name>               the profile under $DSH_HOME/profiles to boot
+  --profile <name>               the profile under
+                                 $DSH_HOME/instances/<name>/profiles to boot
+  --instance [name]              boot the profile in an isolated instance home
+                                 under $DSH_HOME/instances/<name> (defaults to
+                                 the profile name)
   --from-default-profile <name>  replace a custom profile with a fresh copy of a
                                  shipped profile template
   --patch <path>                 extra patch-list overlay applied after the
@@ -58,7 +62,11 @@ Examples:
   dsh tui --patch ./extra.yml               boot a custom profile with one extra overlay
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
+  dsh web --instance alpha --port 3081      boot an isolated instance on its own port
+  dsh web --instance                        isolate under the profile name (same as default)
   dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  dsh plugin --profile web --instance alpha add <package>
+                                            install a plugin into an instance's profile
 
 ```
 
@@ -74,13 +82,15 @@ manage a profile's plugins by forwarding the remaining arguments to pnpm in the
 profile directory
 
 Arguments:
-  args              pnpm arguments, forwarded verbatim (add <pkg>, remove <pkg>,
-                    why <pkg>, ...)
+  args               pnpm arguments, forwarded verbatim (add <pkg>, remove
+                     <pkg>, why <pkg>, ...)
 
 Options:
-  --profile <name>  the profile whose plugins to manage (initialized on first
-                    use)
-  -h, --help        show this help
+  --profile <name>   the profile whose plugins to manage (initialized on first
+                     use)
+  --instance [name]  manage the profile inside an isolated instance home under
+                     $DSH_HOME/instances/<name> (defaults to the profile name)
+  -h, --help         show this help
 ```
 
 <a id="dsh-acp"></a>
@@ -98,6 +108,46 @@ Options:
 
 Example:
   dsh --profile acp     serve ACP until the client disconnects
+
+```
+
+<a id="dsh-architect"></a>
+## `dsh architect`
+
+调用方式: `dsh architect --help`, `dsh --profile architect --help`, `dsh develop --help`, `dsh --profile develop --help`, `dsh product-manager --help`, `dsh --profile product-manager --help`, `dsh tester --help`, `dsh --profile tester --help`, `dsh web --help`, `dsh --profile web --help`
+
+```text
+Usage: dsh --profile web [options]
+
+Serve the DeepSeek Harness browser UI.
+
+Options:
+  --host <host>                  bind address: one concrete IPv4 or IPv6 literal
+                                 of a local interface; wildcard addresses are
+                                 rejected
+  --no-open                      do not open the Web UI in the default browser
+  --port <port>                  listen port; pass 0 to let the OS pick a free
+                                 one
+  --public-url <url>             advertise this HTTP(S) root in the printed,
+                                 opened, runtime-context, and DSH_WEB_URL forms;
+                                 grants no trust
+  --trusted-host <authority...>  extra authority the /api browser-trust fence
+                                 accepts (host or host:port; repeatable)
+  --tls-cert <file>              PEM server certificate chain; requires
+                                 --tls-key
+  --tls-key <file>               unencrypted PEM private key; requires
+                                 --tls-cert
+  -h, --help                     show this help
+
+Examples:
+  dsh --profile web                          serve on the composed host and port
+  dsh --profile web --no-open                serve without opening a browser
+  dsh --profile web --port 8080              serve on another port
+  dsh --profile web --host 10.0.0.7          bind one local interface address
+  dsh --profile web --public-url https://app.example/ui/ --trusted-host app.example
+                                             advertise a prefix-stripping HTTPS proxy entry and admit its authority
+  dsh --profile web --tls-cert ./server-chain.pem --tls-key ./server-key.pem
+                                             serve HTTPS with an existing certificate and key
 
 ```
 
@@ -209,45 +259,5 @@ Options:
 
 Example:
   dsh --profile sdk-preset     serve one SDK runtime until its client disconnects
-
-```
-
-<a id="dsh-web"></a>
-## `dsh web`
-
-调用方式: `dsh web --help`, `dsh --profile web --help`
-
-```text
-Usage: dsh --profile web [options]
-
-Serve the DeepSeek Harness browser UI.
-
-Options:
-  --host <host>                  bind address: one concrete IPv4 or IPv6 literal
-                                 of a local interface; wildcard addresses are
-                                 rejected
-  --no-open                      do not open the Web UI in the default browser
-  --port <port>                  listen port; pass 0 to let the OS pick a free
-                                 one
-  --public-url <url>             advertise this HTTP(S) root in the printed,
-                                 opened, runtime-context, and DSH_WEB_URL forms;
-                                 grants no trust
-  --trusted-host <authority...>  extra authority the /api browser-trust fence
-                                 accepts (host or host:port; repeatable)
-  --tls-cert <file>              PEM server certificate chain; requires
-                                 --tls-key
-  --tls-key <file>               unencrypted PEM private key; requires
-                                 --tls-cert
-  -h, --help                     show this help
-
-Examples:
-  dsh --profile web                          serve on the composed host and port
-  dsh --profile web --no-open                serve without opening a browser
-  dsh --profile web --port 8080              serve on another port
-  dsh --profile web --host 10.0.0.7          bind one local interface address
-  dsh --profile web --public-url https://app.example/ui/ --trusted-host app.example
-                                             advertise a prefix-stripping HTTPS proxy entry and admit its authority
-  dsh --profile web --tls-cert ./server-chain.pem --tls-key ./server-key.pem
-                                             serve HTTPS with an existing certificate and key
 
 ```

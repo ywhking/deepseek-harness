@@ -127,6 +127,8 @@ it('pins Messages Files offload and inline fallback in assembled requests', asyn
       const attachmentPath = join(
         cwd,
         '.dsh',
+        'instances',
+        'acp',
         'attachments',
         'v1',
         'objects',

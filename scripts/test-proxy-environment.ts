@@ -61,3 +61,6 @@ export function clearAmbientProxyEnv(env: NodeJS.ProcessEnv): string[] {
 }
 
 clearAmbientProxyEnv(process.env)
+// Keep ordinary test launches from installing default plugins into fresh Web profiles;
+// the dedicated auto-install integration tests opt back in with an empty value.
+process.env.DSH_AUTO_INSTALL_DISABLED = '1'

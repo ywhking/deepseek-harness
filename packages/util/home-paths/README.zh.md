@@ -40,6 +40,8 @@ const cache = dshCachePath('models')         // $DSH_HOME/cache/models, default 
 
 `dshCachePath(...segments)` 从解析出的主目录下的 `cache` 目录派生路径。不传路径段时返回缓存目录本身。传入首个选项对象 `dshCachePath({ dshHome: home }, ...segments)` 可使用显式配置的主目录，遵循相同的优先级与波浪号展开规则。它返回绝对路径，不会创建目录。
 
+实例是位于 `<baseHome>/instances/<name>` 下的完整 Harness home，由 `@deepseek-ai/dsh-app-boot` 解析；每次 `dsh` profile 启动都使用一个实例，`<name>` 默认为 profile 名称，启动器会把 `DSH_HOME` 设为该目录，因此这些辅助函数按相同规则解析实例内路径。如果 `DSH_AGENTS_HOME` 未设置或仅含空白，启动器还会将其默认设为 `<instanceHome>/agents`；显式且非空的继承值仍保持优先。
+
 <a id="choosing-a-category"></a>
 ### 为新路径选择类别
 

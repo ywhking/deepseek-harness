@@ -24,41 +24,42 @@ afterEach(() => { vi.restoreAllMocks() })
 
 describe('parseDshArgs', () => {
   it('routes profile boots and shorthand, handing the rest to the app', () => {
-    expect(parse(['--profile', 'tui'])).toEqual({ mode: 'profile', profile: 'tui', patches: [], args: [] })
+    expect(parse(['--profile', 'tui'])).toEqual({ mode: 'profile', profile: 'tui', instance: 'tui', patches: [], args: [] })
     expect(parse(['--profile', 'tui', '--patch', 'a.yml', '--patch', 'b.yml']))
-      .toEqual({ mode: 'profile', profile: 'tui', patches: ['a.yml', 'b.yml'], args: [] })
+      .toEqual({ mode: 'profile', profile: 'tui', instance: 'tui', patches: ['a.yml', 'b.yml'], args: [] })
     expect(parse(['--profile', 'rescue', '--from-default-profile', 'web']))
-      .toEqual({ mode: 'profile', profile: 'rescue', fromDefaultProfile: 'web', patches: [], args: [] })
-    expect(parse(['web'])).toEqual({ mode: 'profile', profile: 'web', patches: [], args: [] })
+      .toEqual({ mode: 'profile', profile: 'rescue', instance: 'rescue', fromDefaultProfile: 'web', patches: [], args: [] })
+    expect(parse(['web'])).toEqual({ mode: 'profile', profile: 'web', instance: 'web', patches: [], args: [] })
     expect(parse(['web', '--patch', 'web.yml']))
-      .toEqual({ mode: 'profile', profile: 'web', patches: ['web.yml'], args: [] })
+      .toEqual({ mode: 'profile', profile: 'web', instance: 'web', patches: ['web.yml'], args: [] })
   })
 
   it('ends the launcher flags at the first token it does not own', () => {
     // App flags, including its -h, and positionals reach the app verbatim.
     expect(parse(['--profile', 'tui', '--resume', 'abc']))
-      .toEqual({ mode: 'profile', profile: 'tui', patches: [], args: ['--resume', 'abc'] })
+      .toEqual({ mode: 'profile', profile: 'tui', instance: 'tui', patches: [], args: ['--resume', 'abc'] })
     expect(parse(['--profile', 'web', '-h']))
-      .toEqual({ mode: 'profile', profile: 'web', patches: [], args: ['-h'] })
+      .toEqual({ mode: 'profile', profile: 'web', instance: 'web', patches: [], args: ['-h'] })
     expect(parse(['web', '--host', '127.0.0.1', '--port', '8080', '--no-open', '--future-web-flag']))
-      .toEqual({ mode: 'profile', profile: 'web', patches: [], args: ['--host', '127.0.0.1', '--port', '8080', '--no-open', '--future-web-flag'] })
+      .toEqual({ mode: 'profile', profile: 'web', instance: 'web', patches: [], args: ['--host', '127.0.0.1', '--port', '8080', '--no-open', '--future-web-flag'] })
     expect(parse(['--profile', 'headless', 'run', 'the', 'tests']))
-      .toEqual({ mode: 'profile', profile: 'headless', patches: [], args: ['run', 'the', 'tests'] })
+      .toEqual({ mode: 'profile', profile: 'headless', instance: 'headless', patches: [], args: ['run', 'the', 'tests'] })
     // Launcher flags placed after that boundary belong to the app too.
     expect(parse(['--profile', 'tui', '--patch', 'a.yml', '--resume', 'b', '--patch', 'late.yml']))
-      .toEqual({ mode: 'profile', profile: 'tui', patches: ['a.yml'], args: ['--resume', 'b', '--patch', 'late.yml'] })
+      .toEqual({ mode: 'profile', profile: 'tui', instance: 'tui', patches: ['a.yml'], args: ['--resume', 'b', '--patch', 'late.yml'] })
     expect(parse(['--profile', 'rescue', '--resume', 'abc', '--from-default-profile', 'web']))
       .toEqual({
         mode: 'profile',
         profile: 'rescue',
+        instance: 'rescue',
         patches: [],
         args: ['--resume', 'abc', '--from-default-profile', 'web'],
       })
     expect(parse(['web', '--from-default-profile', 'web']))
-      .toEqual({ mode: 'profile', profile: 'web', fromDefaultProfile: 'web', patches: [], args: [] })
+      .toEqual({ mode: 'profile', profile: 'web', instance: 'web', fromDefaultProfile: 'web', patches: [], args: [] })
   })
 
-  it.each(['web', 'headless', 'sdk', 'sdk-minimal', 'acp', 'tui', 'custom', 'run', 'help'])('expands %s without looking up profiles', (profile) => {
+  it.each(['web', 'product-manager', 'architect', 'develop', 'tester', 'headless', 'sdk', 'sdk-minimal', 'acp', 'tui', 'custom', 'run', 'help'])('expands %s without looking up profiles', (profile) => {
     for (const args of [
       [], ['task', 'words'], ['--help'], ['-h'], ['web'],
       ['--patch', 'a.yml', '--patch', 'b.yml'],
@@ -75,7 +76,7 @@ describe('parseDshArgs', () => {
   it('reserves leading plugin for management and forwards later command names', () => {
     expect(parse(['--profile', 'plugin'])).toMatchObject({ mode: 'profile', profile: 'plugin' })
     expect(parse(['--profile', 'x', 'plugin', 'add', 'y']))
-      .toMatchObject({ mode: 'profile', profile: 'x', args: ['plugin', 'add', 'y'] })
+      .toMatchObject({ mode: 'profile', profile: 'x', instance: 'x', args: ['plugin', 'add', 'y'] })
     expect(parse(['headless', 'web'])).toMatchObject({ profile: 'headless', args: ['web'] })
     expect(exitCode(['--patch', 'a.yml', 'tui'])).toBe(1)
     expect(exitCode(['--', 'tui'])).toBe(1)
@@ -121,22 +122,22 @@ describe('parseDshArgs', () => {
 
   it('routes the plugin pnpm forwarder', () => {
     expect(parse(['plugin', '--profile', 'tui', 'add', 'turtle-ui']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['add', 'turtle-ui'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['add', 'turtle-ui'] })
     expect(parse(['plugin', '--profile', 'tui', 'remove', 'turtle-ui']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['remove', 'turtle-ui'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['remove', 'turtle-ui'] })
     expect(parse(['plugin', '--profile', 'tui', 'why', '@deepseek-ai/cordis']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['why', '@deepseek-ai/cordis'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['why', '@deepseek-ai/cordis'] })
     // Unknown pnpm flags forward verbatim.
     expect(parse(['plugin', '--profile', 'tui', 'add', '--save-dev', 'x']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['add', '--save-dev', 'x'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['add', '--save-dev', 'x'] })
     // Options after the pnpm command belong to pnpm, including the forwarder's own names.
     expect(parse(['plugin', '--profile', 'tui', 'add', '--help']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['add', '--help'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['add', '--help'] })
     expect(parse(['plugin', '--profile', 'tui', 'add', '-h', '--profile', 'x']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['add', '-h', '--profile', 'x'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['add', '-h', '--profile', 'x'] })
     // A leading pnpm option starts the forwarded arguments before the pnpm command.
     expect(parse(['plugin', '--profile', 'tui', '--filter', 'x', '--profile', 'y', 'add', 'z']))
-      .toEqual({ mode: 'plugin', profile: 'tui', args: ['--filter', 'x', '--profile', 'y', 'add', 'z'] })
+      .toEqual({ mode: 'plugin', profile: 'tui', instance: 'tui', args: ['--filter', 'x', '--profile', 'y', 'add', 'z'] })
     expect(exitCode(['plugin', 'add', 'x', '--profile', 'tui'])).toBe(1)
     expect(exitCode(['plugin', '--filter', 'x', 'add', '--profile', 'tui'])).toBe(1)
   })
@@ -166,32 +167,34 @@ describe('parseDshArgs', () => {
 
   it('routes profile and web config dumps', () => {
     expect(parse(['--profile', 'web', '--dump-config']))
-      .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: false, patches: [] })
+      .toEqual({ mode: 'dump-config', profile: 'web', instance: 'web', defaultOnly: false, patches: [] })
     expect(parse(['--profile', 'web', '--dump-default-config']))
-      .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: true, patches: [] })
+      .toEqual({ mode: 'dump-config', profile: 'web', instance: 'web', defaultOnly: true, patches: [] })
     expect(parse(['--profile', 'rescue', '--from-default-profile', 'web', '--dump-config']))
       .toEqual({
         mode: 'dump-config',
         profile: 'rescue',
+        instance: 'rescue',
         fromDefaultProfile: 'web',
         defaultOnly: false,
         patches: [],
       })
     expect(parse(['--profile', 'tui', '--dump-config', '--patch', 'x.yml']))
-      .toEqual({ mode: 'dump-config', profile: 'tui', defaultOnly: false, patches: ['x.yml'] })
+      .toEqual({ mode: 'dump-config', profile: 'tui', instance: 'tui', defaultOnly: false, patches: ['x.yml'] })
     expect(parse(['web', '--dump-config']))
-      .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: false, patches: [] })
+      .toEqual({ mode: 'dump-config', profile: 'web', instance: 'web', defaultOnly: false, patches: [] })
     expect(parse(['web', '--dump-default-config']))
-      .toEqual({ mode: 'dump-config', profile: 'web', defaultOnly: true, patches: [] })
+      .toEqual({ mode: 'dump-config', profile: 'web', instance: 'web', defaultOnly: true, patches: [] })
   })
 
   it('routes schema dumps with ordered overlays and explicit initialization', () => {
     expect(parse(['--profile', 'web', '--dump-config-schema']))
-      .toEqual({ mode: 'dump-config-schema', profile: 'web', patches: [] })
+      .toEqual({ mode: 'dump-config-schema', profile: 'web', instance: 'web', patches: [] })
     expect(parse(['rescue', '--from-default-profile', 'web', '--patch', 'first.yml', '--dump-config-schema', '--patch', 'second.json']))
       .toEqual({
         mode: 'dump-config-schema',
         profile: 'rescue',
+        instance: 'rescue',
         fromDefaultProfile: 'web',
         patches: ['first.yml', 'second.json'],
       })
@@ -261,5 +264,47 @@ describe('parseDshArgs', () => {
     expect(exitCode(['--help'])).toBe(0)
     expect(stdout.mock.calls.map(([chunk]) => String(chunk)).join('')).not.toContain('help [command]')
     expect(exitCode(['-h'])).toBe(0)
+  })
+
+  it('parses --instance before the app-argument boundary', () => {
+    expect(parse(['web', '--instance', 'alpha', '--port', '3081']))
+      .toMatchObject({ mode: 'profile', profile: 'web', instance: 'alpha', args: ['--port', '3081'] })
+    expect(parse(['--profile', 'web', '--instance', 'beta']))
+      .toMatchObject({ mode: 'profile', profile: 'web', instance: 'beta', args: [] })
+    // After the boundary the token belongs to the app, exactly like --profile/--patch.
+    expect(parse(['web', '--port', '3081', '--instance', 'alpha']))
+      .toMatchObject({ mode: 'profile', profile: 'web', instance: 'web', args: ['--port', '3081', '--instance', 'alpha'] })
+    expect(parse(['web', 'task', '--instance', 'alpha']))
+      .toMatchObject({ mode: 'profile', profile: 'web', instance: 'web', args: ['task', '--instance', 'alpha'] })
+  })
+
+  it('carries --instance through config dumps and plugin commands', () => {
+    expect(parse(['web', '--instance', 'alpha', '--dump-config']))
+      .toMatchObject({ mode: 'dump-config', profile: 'web', instance: 'alpha', defaultOnly: false })
+    expect(parse(['web', '--instance', 'alpha', '--dump-default-config']))
+      .toMatchObject({ mode: 'dump-config', profile: 'web', instance: 'alpha', defaultOnly: true })
+    expect(parse(['web', '--instance', 'alpha', '--dump-config-schema']))
+      .toMatchObject({ mode: 'dump-config-schema', profile: 'web', instance: 'alpha' })
+    expect(parse(['plugin', '--profile', 'web', '--instance', 'alpha', 'add', 'pkg']))
+      .toEqual({ mode: 'plugin', profile: 'web', instance: 'alpha', args: ['add', 'pkg'] })
+    expect(parse(['plugin', '--instance', 'alpha', '--profile', 'web', 'version-exemptions']))
+      .toEqual({ mode: 'plugin', profile: 'web', instance: 'alpha', args: ['version-exemptions'] })
+  })
+
+  it('defaults --instance without a value to the profile name and rejects repeats', () => {
+    expect(parse(['web', '--instance']))
+      .toEqual({ mode: 'profile', profile: 'web', instance: 'web', patches: [], args: [] })
+    expect(parse(['web', '--instance', '--port', '3081']))
+      .toMatchObject({ mode: 'profile', profile: 'web', instance: 'web', args: ['--port', '3081'] })
+    expect(parse(['web', '--instance=']))
+      .toEqual({ mode: 'profile', profile: 'web', instance: 'web', patches: [], args: [] })
+    expect(parse(['plugin', '--instance', '--profile', 'web', 'add', 'pkg']))
+      .toEqual({ mode: 'plugin', profile: 'web', instance: 'web', args: ['add', 'pkg'] })
+    expect(parse(['plugin', '--profile', 'web', '--instance=', 'add', 'pkg']))
+      .toEqual({ mode: 'plugin', profile: 'web', instance: 'web', args: ['add', 'pkg'] })
+    const repeatedErr = vi.spyOn(process.stderr, 'write').mockReturnValue(true)
+    expect(exitCode(['web', '--instance', 'alpha', '--instance', 'beta'])).toBe(1)
+    expect(repeatedErr.mock.calls.map(([chunk]) => String(chunk)).join('')).toContain('select an instance only once')
+    expect(exitCode(['plugin', '--profile', 'web', '--instance', 'alpha', '--instance', 'beta', 'add', 'pkg'])).toBe(1)
   })
 })

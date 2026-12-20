@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/product-manager/README.md
+/:
+  en: 58be4033c3f1db0c
+  zh: 443767da85e72e9d
+/deepseek-ai-dsh-product-manager:
+  en: 58db6e0248af2944
+  zh: c4b2a6d7ef55dc48
+/deepseek-ai-dsh-product-manager/summary:
+  en: 362cf65ffdb030aa
+  zh: 6ada5286c9fa90a5
+/deepseek-ai-dsh-product-manager/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-product-manager/use-this-package:
+  en: 142b3ee2e82168ce
+  zh: 3f04739756e326c8
+/deepseek-ai-dsh-product-manager/use-this-package/bundled-skills:
+  en: d285991e99df9027
+  zh: d571d1c39f8f2ad4
+/deepseek-ai-dsh-product-manager/use-this-package/project-settings:
+  en: 1705a3323add9b14
+  zh: da380793071a1345
+/deepseek-ai-dsh-product-manager/use-this-package/project-directory-layout:
+  en: 5bf8df785ac39dd7
+  zh: f3ee1e7d7f20b7a4
+/deepseek-ai-dsh-product-manager/use-this-package/design-deliverables:
+  en: ce96180312e0b624
+  zh: 95fa127319455745
+/deepseek-ai-dsh-product-manager/use-this-package/design-delivery-workflow:
+  en: 39df2e2ec97f67b6
+  zh: ce8f2038e032b120
+/deepseek-ai-dsh-product-manager/understand-the-implementation:
+  en: 83a1a2ccfbb18527
+  zh: 69c4e2a448a5dcd1
+/deepseek-ai-dsh-product-manager/understand-the-implementation/source-map:
+  en: b170ae2d06a6cd64
+  zh: 3868f00e8162c359
+/deepseek-ai-dsh-product-manager/further-exploration:
+  en: 16f2e70e92a78e41
+  zh: c51d88b7efdba2db
+/deepseek-ai-dsh-product-manager/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-product-manager/model-experience/product-manager-preset:
+  en: f0c9036062eb1b6d
+  zh: d21a4dd62cbb3fd7
+/deepseek-ai-dsh-product-manager/model-experience/product-manager-preset/what-the-model-sees:
+  en: bfd7e92d82effee5
+  zh: e3281ac5e671da23
+/deepseek-ai-dsh-product-manager/model-experience/product-manager-preset/what-the-model-sees/persona-prefix:
+  en: 03432eed0cd64e5a
+  zh: 5b943708e3ae6116
+/deepseek-ai-dsh-product-manager/model-experience/product-manager-preset/token-effect:
+  en: 381c2db91afc3dfb
+  zh: b164578c6441ffa8
+/deepseek-ai-dsh-product-manager/model-experience/product-manager-preset/kv-cache-effect:
+  en: 82c1830f8fa096b4
+  zh: bc8b4e52a95add41
+/deepseek-ai-dsh-product-manager/known-limitations-and-deferred-work:
+  en: e3be1e91e6a46374
+  zh: bce4f466043895a0
+/deepseek-ai-dsh-product-manager/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

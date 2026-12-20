@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/develop/README.md
+/:
+  en: 6cd088996d3d872f
+  zh: d979e13a62cd03ba
+/deepseek-ai-dsh-develop:
+  en: 4a6418be6f4d77fe
+  zh: eb5ead1bf75ef933
+/deepseek-ai-dsh-develop/summary:
+  en: e6e15126bb8c15d3
+  zh: 255d7447d2adce91
+/deepseek-ai-dsh-develop/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 864ebf575382a180
+/deepseek-ai-dsh-develop/use-this-package:
+  en: 0d251337c6f32af1
+  zh: 029057884f6eca78
+/deepseek-ai-dsh-develop/use-this-package/bundled-skills:
+  en: f8cf232c05c5adbb
+  zh: f8f055f5600287fc
+/deepseek-ai-dsh-develop/use-this-package/project-settings:
+  en: 5ab4f52a7fc4af1f
+  zh: 68467cf2d9c4f2ae
+/deepseek-ai-dsh-develop/use-this-package/project-directory-layout:
+  en: 14c067c7e903085e
+  zh: f8978bd0f1facfb4
+/deepseek-ai-dsh-develop/use-this-package/development-deliverables:
+  en: f0a3037c4f5ffd16
+  zh: df55528701d3fd79
+/deepseek-ai-dsh-develop/use-this-package/development-delivery-workflow:
+  en: 2023df05bec0ca04
+  zh: c7f84c4baf13df3c
+/deepseek-ai-dsh-develop/understand-the-implementation:
+  en: d93b06b6ade334b5
+  zh: b6b2407e68e1906d
+/deepseek-ai-dsh-develop/understand-the-implementation/source-map:
+  en: f199c55c135eaf67
+  zh: 9998fd7ef56e6896
+/deepseek-ai-dsh-develop/further-exploration:
+  en: 16f2e70e92a78e41
+  zh: 6aa4459fce825430
+/deepseek-ai-dsh-develop/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-develop/model-experience/develop-preset:
+  en: 5a76dc3a0577b24a
+  zh: e30476e83b72eb2d
+/deepseek-ai-dsh-develop/model-experience/develop-preset/what-the-model-sees:
+  en: 41f66c47dbeedee8
+  zh: b210fb353aa62ff6
+/deepseek-ai-dsh-develop/model-experience/develop-preset/what-the-model-sees/persona-prefix:
+  en: 03432eed0cd64e5a
+  zh: 5b943708e3ae6116
+/deepseek-ai-dsh-develop/model-experience/develop-preset/token-effect:
+  en: 57be87ebe702b062
+  zh: c46767c38ecd44b8
+/deepseek-ai-dsh-develop/model-experience/develop-preset/kv-cache-effect:
+  en: 82c1830f8fa096b4
+  zh: b2307663181dee83
+/deepseek-ai-dsh-develop/known-limitations-and-deferred-work:
+  en: bb558ad54bc1382c
+  zh: 73dfa36015d8fd44
+/deepseek-ai-dsh-develop/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

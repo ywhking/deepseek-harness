@@ -67,7 +67,7 @@ async function runHeadlessPtySmoke(): Promise<string> {
     const home = join(cwd, '.dsh')
     // Pre-initialize the headless profile with the never-dispose row in its
     // user patch layer (the same file a long-lived profile boot hot-reloads).
-    const profileDir = join(home, 'profiles', 'headless')
+    const profileDir = join(home, 'instances', 'headless', 'profiles', 'headless')
     await mkdir(profileDir, { recursive: true })
     await writeFile(join(profileDir, 'package.json'), JSON.stringify({
       name: 'dsh-profile-headless',

@@ -11,6 +11,8 @@ import { Command, CommanderError, InvalidArgumentError } from 'commander'
 interface ProfileInvocation {
   mode: 'profile'
   profile: string
+  /** Isolated instance name from `--instance <name>`. */
+  instance?: string | undefined
   /** Shipped template that replaces the named profile. */
   fromDefaultProfile?: string | undefined
   /** Extra patch-list overlays applied after the profile's own layer, in argv order. */
@@ -23,6 +25,8 @@ interface ProfileInvocation {
 interface DumpConfigInvocation {
   mode: 'dump-config'
   profile: string
+  /** Isolated instance name from `--instance <name>`. */
+  instance?: string | undefined
   /** Shipped template that replaces the named profile. */
   fromDefaultProfile?: string | undefined
   /** Omit the profile's user layer and --patch overlays; print bundle layers only. */
@@ -34,6 +38,8 @@ interface DumpConfigInvocation {
 interface DumpConfigSchemaInvocation {
   mode: 'dump-config-schema'
   profile: string
+  /** Isolated instance name from `--instance <name>`. */
+  instance?: string | undefined
   /** Shipped template that replaces the named profile. */
   fromDefaultProfile?: string | undefined
   patches: string[]
@@ -43,6 +49,8 @@ interface DumpConfigSchemaInvocation {
 interface PluginInvocation {
   mode: 'plugin'
   profile: string
+  /** Isolated instance name from `--instance <name>`. */
+  instance?: string | undefined
   /** Raw pnpm arguments, verbatim. */
   args: string[]
 }
@@ -67,6 +75,7 @@ interface BootOptions {
   dumpDefaultConfig?: boolean
   dumpConfigSchema?: boolean
   fromDefaultProfile?: string
+  instance?: string | boolean
 }
 
 /**
@@ -78,6 +87,18 @@ const collect = (value: string, previous: string[] = []): string[] => [...previo
 function selectProfile(value: string, previous?: string): string {
   if (previous !== undefined) throw new InvalidArgumentError('select a profile only once')
   return value
+}
+
+function selectInstance(value: string | boolean, previous?: string | boolean): string | boolean {
+  if (previous !== undefined) throw new InvalidArgumentError('select an instance only once')
+  return value
+}
+
+function resolveInstanceOption(
+  profile: string, option: string | boolean | undefined, keepLegacyDesktop = false,
+): string | undefined {
+  if (typeof option === 'string' && option !== '') return option
+  return keepLegacyDesktop && profile === 'desktop' ? undefined : profile
 }
 
 function rejectElectronProfile(program: Command, profile: string): void {
@@ -96,7 +117,11 @@ Examples:
   dsh tui --patch ./extra.yml               boot a custom profile with one extra overlay
   dsh tui --resume <session>                arguments after the launcher flags reach the app
   dsh web --help                            the web app's own flags and help
+  dsh web --instance alpha --port 3081      boot an isolated instance on its own port
+  dsh web --instance                        isolate under the profile name (same as default)
   dsh plugin --profile tui add <package>    install a plugin into the tui profile
+  dsh plugin --profile web --instance alpha add <package>
+                                            install a plugin into an instance's profile
 `
 
 /**
@@ -112,9 +137,13 @@ function resolveBoot(program: Command, profile: string, options: BootOptions, ar
   const patches = options.patch ?? []
   if (patches.includes('')) program.error('error: --patch needs a path')
   if (options.fromDefaultProfile === '') program.error('error: --from-default-profile needs a name')
+  const instance = resolveInstanceOption(profile, options.instance)
   const dumps = [options.dumpConfig, options.dumpDefaultConfig, options.dumpConfigSchema].filter(Boolean)
   if (dumps.length === 0) {
-    return { mode: 'profile', profile, fromDefaultProfile: options.fromDefaultProfile, patches, args }
+    return {
+      mode: 'profile', profile, instance,
+      fromDefaultProfile: options.fromDefaultProfile, patches, args,
+    }
   }
   if (dumps.length > 1) {
     program.error('error: --dump-config, --dump-default-config, and --dump-config-schema are mutually exclusive')
@@ -126,13 +155,19 @@ function resolveBoot(program: Command, profile: string, options: BootOptions, ar
     program.error(`error: config dumps take no app arguments, got ${args.map(argument => JSON.stringify(argument)).join(' ')}`)
   }
   if (options.dumpConfigSchema === true) {
-    return { mode: 'dump-config-schema', profile, fromDefaultProfile: options.fromDefaultProfile, patches }
+    return {
+      mode: 'dump-config-schema', profile, instance,
+      fromDefaultProfile: options.fromDefaultProfile, patches,
+    }
   }
   const defaultOnly = options.dumpDefaultConfig === true
   if (defaultOnly && patches.length > 0) {
     program.error('error: --dump-default-config prints the bundle layers and takes no --patch')
   }
-  return { mode: 'dump-config', profile, fromDefaultProfile: options.fromDefaultProfile, defaultOnly, patches }
+  return {
+    mode: 'dump-config', profile, instance,
+    fromDefaultProfile: options.fromDefaultProfile, defaultOnly, patches,
+  }
 }
 
 /**
@@ -165,7 +200,8 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
     .passThroughOptions()
     .enablePositionalOptions()
     .argument('[args...]', 'arguments for the booted profile\'s app (see: dsh --profile <name> --help)')
-    .option('--profile <name>', 'the profile under $DSH_HOME/profiles to boot', selectProfile)
+    .option('--profile <name>', 'the profile under $DSH_HOME/instances/<name>/profiles to boot', selectProfile)
+    .option('--instance [name]', 'boot the profile in an isolated instance home under $DSH_HOME/instances/<name> (defaults to the profile name)', selectInstance)
     .option('--from-default-profile <name>', 'replace a custom profile with a fresh copy of a shipped profile template')
     .option('--patch <path>', 'extra patch-list overlay applied after the profile layer (repeatable)', collect)
     .option('--dump-config', 'print the composed profile tree and exit')
@@ -192,13 +228,20 @@ export function parseDshArgs(argv: readonly string[], version: string, manageDes
       .helpOption('-h, --help', 'show this help')
       .passThroughOptions()
       .requiredOption('--profile <name>', 'the profile whose plugins to manage (initialized on first use)', selectProfile)
+      .option('--instance [name]', 'manage the profile inside an isolated instance home under $DSH_HOME/instances/<name> (defaults to the profile name)', selectInstance)
       .allowUnknownOption()
       .argument('[args...]', 'pnpm arguments, forwarded verbatim (add <pkg>, remove <pkg>, why <pkg>, ...)')
-      .action((args: string[], options: { profile: string }) => {
+      .action((args: string[], options: { profile: string; instance?: string | boolean }) => {
         if (options.profile === '') program.error('error: --profile needs a name')
         if (!manageDesktopProfile) rejectElectronProfile(plugin, options.profile)
         if (args.length === 0) program.error('error: plugin needs pnpm arguments to forward (e.g. add <package>)')
-        resolved = { mode: 'plugin', profile: options.profile.toLowerCase() === 'desktop' ? 'desktop' : options.profile, args }
+        const profile = options.profile.toLowerCase() === 'desktop' ? 'desktop' : options.profile
+        resolved = {
+          mode: 'plugin',
+          profile,
+          instance: resolveInstanceOption(profile, options.instance, true),
+          args,
+        }
       })
   }
 

@@ -100,7 +100,7 @@ describe('SDK subagent routing and diagnostics through the production profile', 
           expect(parentLogs).toHaveLength(1)
           events = await sessionEvents(parentLogs[0] as string)
           // The child runtime persists under its explicit isolated home.
-          const childSessions = join(child.childHome, 'sessions')
+          const childSessions = join(child.childHome, 'instances', 'sdk', 'sessions')
           if (!existsSync(childSessions)) {
             const result = events.find(event => event.type === 'tool/result')
             throw new Error(`SDK child persisted no session; parent tool result: ${JSON.stringify(result?.data)}`)
@@ -161,7 +161,7 @@ describe('SDK subagent routing and diagnostics through the production profile', 
           }])
           expect(results[0]!.data.error).toEqual({ name: 'ToolArgsError', code: 'INVALID_ARGS' })
           expect(events.some(event => event.type === 'subagent/catalog')).toBe(false)
-          expect(existsSync(join(child.childHome, 'sessions'))).toBe(false)
+          expect(existsSync(join(child.childHome, 'instances', 'sdk', 'sessions'))).toBe(false)
         },
       })
     } finally {

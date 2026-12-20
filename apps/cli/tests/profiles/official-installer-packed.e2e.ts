@@ -175,7 +175,7 @@ it.skipIf(!built)('installs the exported registry\'s local closure and switches 
       expect(step.absent).toMatchObject({ official: true, availability: 'missing', enabled: false, installed: false })
     }
     expect(observed.sessionCount).toBe(0)
-    expect(globSync('sessions/**/*.jsonl*', { cwd: home })).toEqual([])
+    expect(globSync('instances/web/sessions/**/*.jsonl*', { cwd: home })).toEqual([])
     await assertInstalledTree(profile)
     // The completed run records every package it served, so a failure can be matched to the exact checkout.
     const record = JSON.parse(await readFile(join(runDirectory, REGISTRY_MANIFEST_FILE), 'utf8')) as { buildId: string; packages: unknown[] }

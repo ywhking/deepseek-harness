@@ -10,13 +10,13 @@
 
 ## Profile 启动
 
-`dsh <name>` 是 `dsh --profile <name>` 的简写，启动位于 `$DSH_HOME/profiles/<name>` 的 profile。简写中的名称必须紧跟 `dsh`；`plugin` 仍为插件管理命令，因此启动同名 profile 时须使用 `dsh --profile plugin`。生效配置树以空根节点为起点，依次叠加 profile manifest（元数据清单）的 `dsh.profile.bundles` 列表中指定的各组合包 patch、profile 自身的 `cordis.patch.yml`、home 级的 `$DSH_HOME/cordis.patch.yml`（这是各 profile 共享的机器本地偏好，因此优先于逐 profile 配置层），以及按 argv 顺序指定的各个 `--patch <path>` 覆盖层。对同一配置行，后应用的层优先。patch 会替换目标行的整个 `config` 值，而不是深度合并其中的键；patch 也可以插入新行。最终 YAML 组合决定是否由 `dsh-hmr` 监视配置；未启用 HMR 时，更改需要重启。配置解析、schema 校验、模块解析或插件启动失败时，系统会报告错误并以非零状态退出。收到 SIGINT 或 SIGTERM 时，挂载的根节点会先 dispose（资源释放）再退出。
+`dsh <name>` 是 `dsh --profile <name>` 的简写，在 `$DSH_HOME/instances/<name>` 的默认实例 home 中启动 profile，profile 文件位于 `instances/<name>/profiles/<name>`。简写中的名称必须紧跟 `dsh`；`plugin` 仍为插件管理命令，因此启动同名 profile 时须使用 `dsh --profile plugin`。生效配置树以空根节点为起点，依次叠加 profile manifest（元数据清单）的 `dsh.profile.bundles` 列表中指定的各组合包 patch、profile 自身的 `cordis.patch.yml`、实例 home 级的 `cordis.patch.yml`（这是该实例内各 profile 共享的机器本地偏好，因此优先于逐 profile 配置层），以及按 argv 顺序指定的各个 `--patch <path>` 覆盖层。对同一配置行，后应用的层优先。patch 会替换目标行的整个 `config` 值，而不是深度合并其中的键；patch 也可以插入新行。最终 YAML 组合决定是否由 `dsh-hmr` 监视配置；未启用 HMR 时，更改需要重启。配置解析、schema 校验、模块解析或插件启动失败时，系统会报告错误并以非零状态退出。收到 SIGINT 或 SIGTERM 时，挂载的根节点会先 dispose（资源释放）再退出。
 
 组合包名称先从 dsh 安装目录解析，再从 profile 目录解析。因此，随附的内置组合包（[`dsh-official-bundles`](../../../packages/util/official-bundles/README.zh.md)）始终来自当前运行的 `dsh` 所属的安装；树外组合包来自 profile 中由 pnpm 管理的 `node_modules`。挂载配置行前，launcher 会按此顺序遍历安装与所选 bundle，并将生成的不可变 runtime resolution 安装到 Node 的解析器中。启动不会创建共享或 profile 自有的 fallback 链接。profile 已安装包保留原生优先级；profile 初始化和包管理器写入与运行时解析相互独立。
 
-[`dsh-official-bundles`](../../../packages/util/official-bundles/README.zh.md) 中定义的随附 profile 在首次使用时会从各自模板自动初始化。其中 `web` 与 `sdk-preset` 通过 `dsh-hmr` 启用实时配置重载（`dsh-base` 启用它；`headless`、`sdk` 与 `acp` 禁用它；`sdk-preset` 恢复它；独立组合包 `sdk-minimal` 与 `cua-mcp` 不包含它），其余随附模板只在启动时应用 patch。其他缺失的 profile 会显式报错，并提示运行 `dsh plugin --profile <name> add <package>`。
+[`dsh-official-bundles`](../../../packages/util/official-bundles/README.zh.md) 中定义的随附 profile 在首次使用时会从各自模板自动初始化。其中 `web`、`product-manager`、`architect`、`develop`、`tester` 与 `sdk-preset` 通过 `dsh-hmr` 启用实时配置重载（`dsh-base` 启用它；`headless`、`sdk` 与 `acp` 禁用它；`sdk-preset` 恢复它；独立组合包 `sdk-minimal` 与 `cua-mcp` 不包含它），其余随附模板只在启动时应用 patch。其他缺失的 profile 会显式报错，并提示运行 `dsh plugin --profile <name> add <package>`。
 
-`dsh --profile <name> --from-default-profile <template>` 会在启动前，用上述随附模板之一的全新副本替换自定义目标。目标名称不能是任何大小写形式的随附 profile 名称。launcher 先在目标旁边的暂存目录中组装新 profile 并移动到目标位置，再删除原有的目标目录，包括其中已安装的依赖和用户 patch。移动失败时会恢复原有目录。如果恢复也失败，或进程在两次重命名之间停止，原有目录会保留在 `$DSH_HOME/profiles/.<name>.staging-*/previous`，供手动恢复。多个进程并发替换同一目标时，至少有一个会成功，且目标中只保留一份完整副本。该副本把模板当前的组合包列表写进一份依赖为空、用户 patch 为空的新 manifest。它不会读取 `<template>` 指定的本地同名 profile，不会复制其依赖或 patch，也不会持久化继承字段；模板列表之后的变化不会改写新 profile。复制列表中指名的内置组合包仍从当前 dsh 安装目录解析。替换成功不会增加 launcher 输出。
+`dsh --profile <name> --from-default-profile <template>` 会在启动前，用上述随附模板之一的全新副本替换自定义目标。目标名称不能是任何大小写形式的随附 profile 名称。launcher 先在目标旁边的暂存目录中组装新 profile 并移动到目标位置，再删除原有的目标目录，包括其中已安装的依赖和用户 patch。移动失败时会恢复原有目录。如果恢复也失败，或进程在两次重命名之间停止，原有目录会保留在 `<instanceHome>/profiles/.<name>.staging-*/previous`，供手动恢复。多个进程并发替换同一目标时，至少有一个会成功，且目标中只保留一份完整副本。该副本把模板当前的组合包列表写进一份依赖为空、用户 patch 为空的新 manifest。它不会读取 `<template>` 指定的本地同名 profile，不会复制其依赖或 patch，也不会持久化继承字段；模板列表之后的变化不会改写新 profile。复制列表中指名的内置组合包仍从当前 dsh 安装目录解析。替换成功不会增加 launcher 输出。
 
 去掉该选项即可在不重置的情况下启动该 profile。未知模板或随附目标名称会在目标被改动之前失败；未知模板的诊断会列出有效模板。替换在组合包解析和应用启动之前提交，因此后续失败仍会把新 profile 留在磁盘上。三种配置 dump 模式都接受该选项，并在不启动应用的情况下替换目标。
 
@@ -24,6 +24,22 @@
 dsh rescue --from-default-profile web
 dsh rescue
 ```
+
+### 实例
+
+每次 profile 命令都运行在一个实例中。`--instance [name]` 是启动器选项，适用于 profile 启动、`--dump-config`、`--dump-default-config`、`--dump-config-schema` 与 `dsh plugin`。省略该选项，或只写 `--instance` 而不给名称时，使用 profile 名称作为实例名称，因此 `dsh web` 运行实例 `web`，`dsh web --instance alpha` 运行实例 `alpha`。启动器从继承的 `DSH_HOME` 或 `~/.dsh` 解析 base Harness home，在任何环境层、profile 解析、插件导入与启动诊断之前把进程的 `DSH_HOME` 设为 `<baseHome>/instances/<name>`，并把 profile 树保留在 `<instanceHome>/profiles/<profile>`。所有由 home 派生的路径，包括会话、存储、凭据、设置、日志、缓存、附件、插件以及该实例的 `.env` 与 `cordis.patch.yml`，都位于该实例 home 之下。继承的 `DSH_AGENTS_HOME` 未设置或仅含空白时，启动器将其设为 `<instanceHome>/agents`；非空的继承值会被保留并共享。profile 或插件配置中显式写出的绝对路径按原样生效，不会因实例隔离而被重定向。
+
+随附 profile 会在实例自己的 `profiles/` 目录中自动初始化；自定义 profile 通过 `dsh <profile> --instance <name> --from-default-profile <template>` 或 `dsh plugin --profile <profile> --instance <name> add <package>` 在该目录中创建。实例不会复制或读取 base home 的 profile、`cordis.patch.yml` 与 `.env`；已有的 base home 数据不会自动迁移。同一 profile 可以在多个实例中并发运行，而不共享 profile 目录、插件安装或写锁。使用同一实例名的两个进程共享该实例的 home 与状态；启动器不会对 home 加锁来阻止并发进程。若继承的 `DSH_HOME` 已指向某个实例 home，运行 `dsh --instance beta` 会在 `<oldHome>/instances/beta` 处嵌套创建；需要创建同级实例时，请把 `DSH_HOME` 设为原始 base home。由 Desktop 管理的 `desktop` profile 仍由 Desktop 的内置载体使用 `$DSH_HOME/profiles/desktop`，不在 CLI 实例选择范围内。
+
+`--instance` 仅在应用参数边界之前被解析；其后的 token 属于已启动的应用。在该边界之前重复指定 `--instance` 属于用法错误，非法名称遵循 profile 名称规则（非空、不含 `/` 或 `\`，且不是 `.`、`..` 或 `node_modules`），会在任何环境或文件系统更改之前以 `dsh: invalid instance name <json>` 失败。启动器不增加端口分配逻辑：Web 的 `--port` 仍是应用参数，并发运行的每个 Web 实例都必须获得不同端口，省略时沿用 3080 默认值与现有的端口冲突启动失败行为。在 `dsh plugin` 中，`--instance` 与 `--profile` 一样只在被转发的 pnpm 参数之前读取。
+
+<a id="automatic-plugin-installation"></a>
+
+### 自动插件安装
+
+当 profile 启动创建缺失的随附 profile，或通过 `--from-default-profile` 替换自定义 profile 后，启动器会检查新 manifest 的 `dsh.profile.bundles` 是否包含 `@deepseek-ai/dsh-web-app`，匹配随附的 `web`、`product-manager`、`architect`、`develop` 与 `tester` profile 以及基于 Web 模板创建的自定义 profile。匹配的新 profile 会得到 `.dsh-auto-install.json`，其中记录 `status: "pending"` 与固定插件列表 `superpowers-dsh@0.5.0`、`@lijian-ui/dsh-im-gateway@0.3.5`。在加载 profile 层之前，如果标记为 `pending` 且 `DSH_AUTO_INSTALL_DISABLED` 未设置或为空，启动过程会以 `--allow-build=protobufjs` 对这两个 spec 运行插件管理器的 `add` 操作，执行常规兼容性与组合包协调检查，捕获输出并将结果限制为最多 16 KiB，registry 查询最多 120 秒，标记锁与 profile 写锁各等待最多 120 秒。安装前会在标记锁内重新检查 pending 标记，因此并发启动只执行一次安装。成功后写入 `status: "installed"`，并在 stderr 输出一行 `dsh: installed default plugins for profile "<profile>": superpowers-dsh@0.5.0, @lijian-ui/dsh-im-gateway@0.3.5`。非零结果或抛出的错误会发出警告，包含 profile 与实例、失败原因，以及手动重试命令 `dsh plugin --profile <profile> add --allow-build=protobufjs superpowers-dsh@0.5.0 @lijian-ui/dsh-im-gateway@0.3.5`（实例与 profile 不同时追加 `--instance <name>`）；非零结果还会包含操作日志路径。随后继续启动并保持标记为 `pending`，供下次启动重试。
+
+没有标记的 profile 视为先前已存在，既不会被改动，也不会被写入标记，因此用户之后移除插件的结果会保留；`dsh plugin` 初始化既不写入标记也不触发安装，配置 dump 会为新建或替换的 Web profile 写入 `pending` 但不安装。非空的 `DSH_AUTO_INSTALL_DISABLED` 会静默跳过该操作且不输出警告，并将 `pending` 标记留给之后的启动。Docker 镜像为 `web`、`product-manager`、`architect`、`develop` 与 `tester` 实例 home 预置了两个插件且不写入标记，因此这些 profile 在容器中无需运行时安装；容器中的自定义 Web profile 会走本启动器路径。
 
 ### 应用参数
 
@@ -44,7 +60,7 @@ dsh --profile web --dump-default-config
 dsh --profile web --patch ./extra.yml --dump-config
 ```
 
-`--dump-default-config` 只打印组合包各层；`--dump-config` 额外加上 profile 的 `cordis.patch.yml`、home 级的 `$DSH_HOME/cordis.patch.yml` 和 `--patch` overlay。两者都会打印注释，标明每行由哪个文件提供，以及哪些 overlay 修改过它；`!!js` 表达式保持未求值，插入行中的相对插件名以各自 patch 文件所在目录解析，找不到目标的 patch 会报告到 stderr。dump 操作会初始化缺失的 profile 文件。它不会运行应用的命令行参数提供方，因此展示的是解析任何应用参数之前的组合配置树；如果调用中包含应用参数，dump 会拒绝该调用。
+`--dump-default-config` 只打印组合包各层；`--dump-config` 额外加上 profile 的 `cordis.patch.yml`、实例 home 级的 `cordis.patch.yml` 和 `--patch` overlay。两者都会打印注释，标明每行由哪个文件提供，以及哪些 overlay 修改过它；`!!js` 表达式保持未求值，插入行中的相对插件名以各自 patch 文件所在目录解析，找不到目标的 patch 会报告到 stderr。dump 操作会初始化缺失的 profile 文件。它不会运行应用的命令行参数提供方，因此展示的是解析任何应用参数之前的组合配置树；如果调用中包含应用参数，dump 会拒绝该调用。
 
 <a id="config-schema-dump"></a>
 ### 配置 schema dump
@@ -66,7 +82,7 @@ dsh --profile web --patch ./extra.yml --dump-config
 <a id="startup-diagnostics"></a>
 ## 启动诊断
 
-必需插件激活失败时，CLI 先输出失败插件及其原始堆栈，再列出等待中的插件和缺失服务。等待列表中的必需插件排在前面。末尾的 `Full diagnostics:` 行指向直接位于 `$DSH_HOME/logs/`（默认 `~/.dsh/logs/`）下的唯一 `startup-<timestamp>-<uuid>.log` 文件。CLI 完成报告和 stderr 写入后会明确以退出码 1 结束，即使插件仍有打开的句柄；不会覆盖以前的报告，也不会自动删除它们。
+必需插件激活失败时，CLI 先输出失败插件及其原始堆栈，再列出等待中的插件和缺失服务。等待列表中的必需插件排在前面。末尾的 `Full diagnostics:` 行指向直接位于活动实例 home 的 `logs/` 目录（默认 `~/.dsh/instances/<instance>/logs/`）下的唯一 `startup-<timestamp>-<uuid>.log` 文件。CLI 完成报告和 stderr 写入后会明确以退出码 1 结束，即使插件仍有打开的句柄；不会覆盖以前的报告，也不会自动删除它们。
 
 报告包含 DSH 和 Node 版本、平台、profile、根配置路径、每个未激活插件的模块与状态、原始错误，以及启动期间的警告和错误参数，包括尚无 Fiber 的导入错误。Node 检查输出保留嵌套原因、聚合成员、循环引用、不可枚举属性和 Symbol 属性，并关闭深度、字符串及数组长度限制。自定义检查函数被禁用，访问器只描述而不求值。收集器包含失败后的异步清理日志，并在启动结算后停止。它不会独立于已记录错误额外收集环境变量或配置内容。插件原始错误可能包含配置或凭据值；报告开头会提醒读者在分享前检查内容。报告不脱敏。
 
@@ -128,7 +144,7 @@ Web、headless 与 SDK 继承 base bundle 的原生工具执行；使用 [PTC ov
 
 ## 共享部署行为
 
-基础组合包挂载原生 DeepSeek 适配器、settings 与凭据提供方、稳定的 `web_search` 和 `web_fetch`、HTTP fetch 提供方，默认开启的 DeepSeek 会话日志上传，以及面向所有用户的反馈门控 OTel 上传。提供方凭据依次从继承环境、`$DSH_HOME/.credentials.yaml`、调用目录的 `.env` 和 `$DSH_HOME/.env` 解析；受管文档从不物化进 `process.env`，而两个 `.env` 文件都是普通启动环境层。DeepSeek Search 与 Fetch API 跟随会话的 DeepSeek 凭据；自定义 endpoint 和密钥只能在 YAML 中通过 `web-deepseek-api.searchBaseURL` / `searchApiKeyEnv` 和 `fetchBaseURL` / `fetchApiKeyEnv` 设置（[鉴权](../../../packages/web/web-deepseek-api/README.zh.md#authentication)）。旧版 Messages 搜索读取 `DEEPSEEK_SEARCH_BASE_URL`。已启用的抓取调用会在所有 sandbox 与审批模式下执行，无需逐次确认，并且可以访问 loopback 与内网主机。Web app 会禁用 base 工具配置项，再通过 `cordis`、`ptc` 与 `standard` agent preset 暴露相同工具。
+基础组合包挂载原生 DeepSeek 适配器、settings 与凭据提供方、稳定的 `web_search` 和 `web_fetch`、HTTP fetch 提供方，默认开启的 DeepSeek 会话日志上传，以及面向所有用户的反馈门控 OTel 上传。提供方凭据依次从继承环境、活动实例 home 的 `.credentials.yaml`、调用目录的 `.env` 和活动实例 home 的 `.env` 解析；受管文档从不物化进 `process.env`，而两个 `.env` 文件都是普通启动环境层。DeepSeek Search 与 Fetch API 跟随会话的 DeepSeek 凭据；自定义 endpoint 和密钥只能在 YAML 中通过 `web-deepseek-api.searchBaseURL` / `searchApiKeyEnv` 和 `fetchBaseURL` / `fetchApiKeyEnv` 设置（[鉴权](../../../packages/web/web-deepseek-api/README.zh.md#authentication)）。旧版 Messages 搜索读取 `DEEPSEEK_SEARCH_BASE_URL`。已启用的抓取调用会在所有 sandbox 与审批模式下执行，无需逐次确认，并且可以访问 loopback 与内网主机。Web app 会禁用 base 工具配置项，再通过 `cordis`、`ptc` 与 `standard` agent preset 暴露相同工具。
 
 反馈记录在会话日志中，不会启动模型工作。[DeepSeek 会话日志贡献器](../../../packages/session/session-log-deepseek/README.zh.md)默认仅随后续发往 `deepseek.com` 或其子域名的模型请求发送尚未确认接收的完整日志后缀。启动时设置 `DSH_SESSION_LOG_ALLOW_CUSTOM_ENDPOINTS='gateway.example;models.example'` 后，启用上传的请求也可向与列表精确匹配的主机发送日志。可在 Web 的**设置 → 通用 → 在使用官方模型 API 时上传 Session Log**中关闭上传，或将其 `enabled` 配置设为 `false`。[OTel 会话上传](../../../packages/session/session-telemetry-otel/README.zh.md)适用于所有用户和提供方，包括 `deepseek-official`，无需请求头。基础配置默认使用 `FEEDBACK_ONLY`：新的自身文本反馈、消息评分、编辑与撤回会释放截至该事件的完整规范日志前缀，包含存储的上下文；后续记录等待下一次显式反馈。继承的父级反馈不构成 fork 的授权。请求、恢复、挂载和 HMR 不触发捕获。SDK 批处理可完成已授权上传，无需进一步交互或模型工作。`DSH_TELEMETRY_MODE=DISABLED` 禁止 OTel 投递；`FULL` 被拒绝，任何非空的 `DSH_TELEMETRY_DISABLED` 都会禁用其配置行。`DSH_TELEMETRY_OTLP_URL` 选择采集端。交接尽力而为，不代表采集端接受；不提供持久化 outbox 或重试保证。这些 OTel 设置不会开启或关闭 DeepSeek 贡献。两条路径都不改变模型输入，但导出可能包含消息文本、工具参数和结果，以及工作区路径。
 

@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/context/project-context/README.md
+/:
+  en: fe26b511528aa34e
+  zh: 13413a33bb8eacb8
+/deepseek-ai-dsh-project-context:
+  en: 5832c7cb839c3210
+  zh: 4c815fbfdb799c56
+/deepseek-ai-dsh-project-context/summary:
+  en: 1843a4d9ca72a039
+  zh: 855ea2dde540dff1
+/deepseek-ai-dsh-project-context/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-project-context/use-this-package:
+  en: d1288ba4dfb66e68
+  zh: 5b16dde9548cfdc0
+/deepseek-ai-dsh-project-context/use-this-package/model-context:
+  en: aaa0e856f4205a50
+  zh: 21dbfed2e097b26d
+/deepseek-ai-dsh-project-context/use-this-package/workspace-registration:
+  en: 6cafb5274682064d
+  zh: 9b552c155fbaa0af
+/deepseek-ai-dsh-project-context/understand-the-implementation:
+  en: 7154459ad5644160
+  zh: fcdcc30a7e9c713e
+/deepseek-ai-dsh-project-context/understand-the-implementation/source-map:
+  en: 29a9da8db8e3beb0
+  zh: fb421fde7d9d569d
+/deepseek-ai-dsh-project-context/further-exploration:
+  en: e282fd9dd18298fd
+  zh: e7663021efe6cb4d
+/deepseek-ai-dsh-project-context/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-project-context/model-experience/project-context:
+  en: b98519895873276d
+  zh: c198baadcfcfe6a5
+/deepseek-ai-dsh-project-context/model-experience/project-context/what-the-model-sees:
+  en: 92d4b69339865443
+  zh: 8d3dc01abb979f7e
+/deepseek-ai-dsh-project-context/model-experience/project-context/what-the-model-sees/configured-project-context:
+  en: b0df57fdfd73c3fe
+  zh: 049af3d5997bfdad
+/deepseek-ai-dsh-project-context/model-experience/project-context/token-effect:
+  en: 65b411906d38d1fb
+  zh: 9af6914f73e09cec
+/deepseek-ai-dsh-project-context/model-experience/project-context/kv-cache-effect:
+  en: 7f0f164ffbb1633f
+  zh: 8a203ace1298f8b2
+/deepseek-ai-dsh-project-context/known-limitations-and-deferred-work:
+  en: 5714181993354769
+  zh: 7c70ed1f4003cd58
+/deepseek-ai-dsh-project-context/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

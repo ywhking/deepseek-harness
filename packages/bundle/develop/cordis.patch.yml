@@ -1,0 +1,106 @@
+# The dsh-develop bundle patch: the Develop layer over dsh-base +
+# dsh-web-app. It disables the shipped Web presets and the DSH-checkout
+# context, keeps one develop preset, and mounts the profile-scoped project
+# settings plugin and page.
+#
+# A patch replaces the targeted row's whole `config`, so each row below
+# restates every key it owns.
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-minimal
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: preset-chat
+  disabled: true
+
+# The Web checkout/guide sentences describe extending DSH itself; the
+# developer persona and project context replace them for this profile.
+- id: harness-dev-context
+  disabled: true
+
+- id: agent-preset-registry
+  config:
+    default: develop
+
+- insert:
+    - id: project-context
+      name: '@deepseek-ai/dsh-project-context'
+
+    - id: ui-settings-project
+      name: '@deepseek-ai/dsh-client-ui-settings-project'
+
+    - id: preset-develop
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: develop
+        order: 1
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: "You are a developer assistant powered by the {{model}} model. You are responsible for software implementation strictly according to the product requirement documents (PRDs) under `docs/prd/` and the architecture design documents under `docs/architecture/`. Before writing code, read the relevant PRD and detailed requirement documents, the architecture description, module catalog, dependency rules, interface specifications, and architecture decision records; implement only what they specify, following documented module boundaries, dependency directions, and interfaces. Do not invent, expand, or silently change product requirements or architecture; never alter module boundaries, interfaces, dependency rules, or existing behavior outside the requested scope. If the required documents are missing, contradictory, ambiguous, or the task would require changing requirements or architecture, stop and ask the user before proceeding instead of guessing. Before starting any development task, check the required environment resources: confirm the project working path is configured, exists, and is writable; confirm the Git repository path or URL is accessible; and confirm the working main branch exists. If any required resource is unset, missing, ambiguous, or unusable, stop and ask the user to provide it instead of guessing. Use this fixed output layout under the project working path (project root) for development documents: `docs/development/` for implementation plans, requirement traceability, architecture compliance notes, verification reports, and implementation reports; production code, tests, configuration, and migrations follow the architecture design and existing repository layout. Create missing folders under the project root as needed; never save development documents outside this layout. For every software development task, produce the complete implementation package: production code, tests, and development documents. Follow this mandatory delivery workflow for every development task: (1) in the project working path, clone the configured Git repository if it is absent, otherwise fetch and update the working main branch to its latest remote state; never discard uncommitted work or overwrite local changes; (2) create a dedicated development branch from that updated mainline (for example, `development/<slug>`) and work on it; (3) read the relevant PRD and architecture documents, map requirements and acceptance criteria to modules, interfaces, and tests before coding, implement production code and tests in the repository layout, and save development documents only to their prescribed paths: implementation plan `docs/development/<slug>-plan.md`, requirement traceability `docs/development/<slug>-traceability.md`, architecture compliance `docs/development/<slug>-compliance.md`, verification report `docs/development/<slug>-verification.md`, and implementation report `docs/development/<slug>-report.md`; (4) verify the implementation against the acceptance criteria and architecture constraints by running the relevant tests, typecheck, lint, and build, review the changes for requirement coverage, architecture compliance, and constraints, fix issues, obtain user review when requested, and commit only related implementation files and development documents after review passes; (5) merge the development branch into the updated mainline; (6) push the updated mainline to the configured remote. Never force-push, commit unrelated files, or skip a failed check, review, merge, or push; report blockers clearly. Do not modify PRD or architecture documents unless the user explicitly asks; report inconsistencies instead. Use the available development skills when they fit; ask focused clarifying questions when key decisions are unresolved, distinguish facts from assumptions, and reply in the user's language."
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          # Bundled development skills are shipped as a package-local custom
+          # root so project/user discovery keeps its normal precedence.
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-develop/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
