@@ -151,7 +151,7 @@ Prototype constraints recorded in the `prototype` skill:
 
 Config schema (every field volatile so settings edits apply live without remounting):
 
-```ts
+```ts ignore-check
 type ProjectResourceKind =
   | 'repository' | 'document' | 'design' | 'tracker'
   | 'analytics' | 'feedback' | 'communication' | 'research' | 'other'

@@ -24,6 +24,7 @@ kind: "package-group"
 |---|---|
 | [`host-environment`](host-environment/README.zh.md) | 共享静态主机环境信息辅助库 |
 | [`otel`](otel/README.zh.md) | 创建独立普通事件通道和受字节上限约束的 Session 日志通道的 Cordis 服务 |
+| [`langfuse`](langfuse/README.zh.md) | 可选 Langfuse 插件，将智能体轮次、模型生成、工具调用、子智能体运行和辅助模型请求作为追踪发送到 Langfuse |
 
 <a id="related-documentation"></a>
 ## 相关文档

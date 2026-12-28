@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Rastreamento Langfuse",
+    "description": "Envie turnos de agentes, gerações de modelos, chamadas de ferramentas e trabalho de subagentes ao Langfuse como traces."
+  }
+}

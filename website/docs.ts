@@ -168,7 +168,7 @@ const homeAndGuide = pairedPages([
     label: { root: '产品经理模式', en: 'Product Manager profile' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
-    order: 6,
+    order: 7,
   },
   {
     source: 'docs/user/guide/architect.md',
@@ -176,7 +176,7 @@ const homeAndGuide = pairedPages([
     label: { root: '架构师模式', en: 'Architect profile' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
-    order: 7,
+    order: 8,
   },
   {
     source: 'docs/user/guide/develop.md',
@@ -184,7 +184,7 @@ const homeAndGuide = pairedPages([
     label: { root: '开发者模式', en: 'Develop profile' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
-    order: 8,
+    order: 9,
   },
   {
     source: 'docs/user/guide/tester.md',
@@ -192,7 +192,7 @@ const homeAndGuide = pairedPages([
     label: { root: '测试工程师模式', en: 'Tester profile' },
     sidebar: { root: 'zh-guide', en: 'en-guide' },
     section: { root: '入门', en: 'Guide' },
-    order: 9,
+    order: 10,
   },
   {
     source: 'docs/user/guide/python-sdk.md',

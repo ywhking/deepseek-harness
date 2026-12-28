@@ -115,7 +115,7 @@ dsh tester
 - [Web 应用组合包](../web-app/README.zh.md)——本层扩展的浏览器界面。
 - [技能文件系统](../../skill/skill-filesystem/README.zh.md)——随包技能根目录与发现优先级。
 - [Agent 预设注册表](../../preset/agent-preset-registry/README.zh.md)——预设行如何声明与选择。
-- [生成的组合图](../../../apps/cli/composition.md)——完整的 Profile 组合。
+- [基础组合包 patch](../base/README.zh.md)——共享基础行（可运行 `pnpm run gen-doc-graphs --print composition` 按需渲染基础组合图）。
 
 -----
 

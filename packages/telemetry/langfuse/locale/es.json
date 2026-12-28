@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Trazado con Langfuse",
+    "description": "Envía turnos de agentes, generaciones de modelos, llamadas a herramientas y trabajo de subagentes a Langfuse como trazas."
+  }
+}

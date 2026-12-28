@@ -24,6 +24,7 @@ This group provides reporting infrastructure shared by product analytics and fee
 |---|---|
 | [`host-environment`](host-environment/README.md) | Shared static host environment helpers |
 | [`otel`](otel/README.md) | Cordis service creating independent ordinary-event and byte-bounded Session-log channels |
+| [`langfuse`](langfuse/README.md) | Opt-in Langfuse plugin that traces agent turns, generations, tool calls, subagent runs, and auxiliary model requests |
 
 <a id="related-documentation"></a>
 ## Related documentation

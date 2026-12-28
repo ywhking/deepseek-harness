@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Langfuse tracing",
+    "description": "Send agent turns, model generations, tool calls, and subagent work to Langfuse as traces."
+  }
+}

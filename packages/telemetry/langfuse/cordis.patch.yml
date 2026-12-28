@@ -1,0 +1,9 @@
+- insert:
+    - id: langfuse
+      name: '@deepseek-ai/dsh-langfuse'
+      config:
+        publicKey: !!js process.env.LANGFUSE_PUBLIC_KEY
+        secretKey: !!js process.env.LANGFUSE_SECRET_KEY
+        baseUrl: !!js process.env.LANGFUSE_BASE_URL ?? 'https://cloud.langfuse.com'
+        environment: !!js process.env.LANGFUSE_TRACING_ENVIRONMENT
+        release: !!js process.env.LANGFUSE_RELEASE

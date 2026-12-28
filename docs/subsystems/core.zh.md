@@ -678,6 +678,10 @@ async resolve(id?: string): Promise<AgentPreset>
 @Remote('read') readDocument(agentPreset: string): Promise<AgentPresetDocument>
 
 /** Bind an unpublished Agent to the current preset revision.
+ *
+ * A legacy `standard` request binds the configured default when this profile
+ * declares no `standard` preset, so plugins written before profile-specific
+ * presets keep activating.
  * @param ctx Agent context from its setup callback.
  * @param id Requested preset, or the default.
  * @returns Bound preset identity.

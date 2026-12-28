@@ -1,0 +1,47 @@
+# Test-only overlay over the shipped headless profile: mock model plus the
+# Langfuse plugin pointed at the driver's OTLP collector.
+- id: headless-startup
+  disabled: true
+
+- id: headless-runner
+  disabled: true
+
+- id: agent-loop
+  config:
+    agents:
+      - id: main
+        provider: langfuse-mock
+        model: langfuse-mock
+        cwd: !!js process.cwd()
+
+- id: session-persistence-jsonl
+  config:
+    root: './.sessions'
+    compression: none
+
+- insert:
+    - id: logger-console
+      name: '@deepseek-ai/cordis-plugin-logger-console'
+      config:
+        colors: false
+        levels:
+          default: 3
+        showTime: ''
+
+    - id: langfuse-mock-llm
+      name: './langfuse-mock-llm.ts'
+
+    - id: langfuse
+      name: '../../src/index.ts'
+      config:
+        publicKey: pk-lf-e2e
+        secretKey: sk-lf-e2e
+        baseUrl: !!js process.env.LANGFUSE_E2E_URL
+        flushIntervalSeconds: 60
+        shutdownTimeoutMillis: 3000
+
+- id: sandbox-policy
+  inject: []
+  config:
+    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()

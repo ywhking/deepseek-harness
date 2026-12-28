@@ -786,6 +786,13 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'The seam captures, redacts, and hands session records to one backend; nothing else consumes the service — its output leaves the process.',
   },
   {
+    key: 'langfuseTracing',
+    pkg: 'langfuse',
+    title: 'Opt-in Langfuse tracing',
+    mode: 'service',
+    note: 'Owns an isolated tracer provider and trace controller that observe existing model requests, Session activity, tool calls, and subagent runs and export traces without changing model context.',
+  },
+  {
     key: 'storage',
     pkg: 'storage',
     title: 'Non-session storage hub',

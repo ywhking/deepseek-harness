@@ -200,7 +200,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: 'async mount(ctx: Context, id?: string): Promise<AgentPreset>',
-        description: 'Bind an unpublished Agent to the current preset revision.',
+        description: 'Bind an unpublished Agent to the current preset revision.\n\nA legacy `standard` request binds the configured default when this profile declares no `standard` preset, so plugins written before profile-specific presets keep activating.',
         parameters: [{ name: 'ctx', description: 'Agent context from its setup callback.' }, { name: 'id', description: 'Requested preset, or the default.' }],
         returns: 'Bound preset identity.',
       },
@@ -3241,6 +3241,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'disposer that detaches this controller.',
       },
     ],
+  },
+  {
+    key: 'langfuseTracing',
+    summary: 'Langfuse tracing service; owns the isolated tracer provider and trace controller.',
+    description: 'Langfuse tracing service; owns the isolated tracer provider and trace controller.',
+    methods: [],
   },
   {
     key: 'liveshareShares',

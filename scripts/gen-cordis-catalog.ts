@@ -51,6 +51,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   textToSpeech: 'read-aloud.md',
   readAloud: 'read-aloud.md',
   otel: 'otel.md',
+  langfuseTracing: 'otel.md',
   productTelemetry: 'product-telemetry.md',
   productAnalytics: 'product-telemetry.md',
   connection: 'web-server.md',

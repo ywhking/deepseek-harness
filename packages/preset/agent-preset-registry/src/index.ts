@@ -318,12 +318,17 @@ export class AgentPresetRegistry extends TypertRemoteService {
   }
 
   /** Bind an unpublished Agent to the current preset revision.
+   *
+   * A legacy `standard` request binds the configured default when this profile
+   * declares no `standard` preset, so plugins written before profile-specific
+   * presets keep activating.
    * @param ctx Agent context from its setup callback.
    * @param id Requested preset, or the default.
    * @returns Bound preset identity.
    */
   async mount(ctx: Context, id?: string): Promise<AgentPreset> {
-    const generation = await this.retain(id)
+    const legacyStandard = id === 'standard' && !this.definitions.has('standard')
+    const generation = await this.retain(legacyStandard && this.defaultId !== undefined ? undefined : id)
     try {
       await this.bind(ctx, generation)
       return { id: generation.mount.presetId }

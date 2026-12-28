@@ -12,6 +12,7 @@ English | [中文](guide.zh.md)
 `@deepseek-ai/cordis` now carries upstream Cordis 4.0.0-rc.12. Third-party plugins and services written against the previous release are affected:
 
 - `ctx.root` no longer exists. The root context is `ctx[Context.root]`; `Context.root` is a symbol exported on the `Context` class. Inside a plugin, reading `ctx.root` throws `cannot get property "root" without inject`.
+- In apps booted by `@deepseek-ai/dsh-app-boot`, `boot()` registers a compatibility `root` accessor on the root context that returns that root, so third-party plugins that still read `ctx.root` keep activating. Cordis core itself still rejects the read; first-party code follows the migration below.
 - `Service.config` becomes `Service.metadata`. A service declares its intercept type with `declare [Service.metadata]: T`.
 - `[Service.resolveConfig](base?, head?)` becomes `[Service.resolveIntercept]()`, which takes no arguments.
 - The global symbol `Symbol.for('cordis.metadata')` now keys `Service.metadata`. The method metadata that decorators such as `@Inject()` store moved to `symbols.decorator` (`Symbol.for('cordis.decorator')`).

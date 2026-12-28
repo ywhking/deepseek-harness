@@ -288,6 +288,22 @@ it('mounts without a default and fails only a caller that names no preset', asyn
   await expect(ctx.agentPresets.resolve('named')).rejects.toMatchObject({ code: 'agent-preset/not-found' })
 })
 
+it('binds the configured default when a legacy caller requests an absent standard preset', async () => {
+  const ctx = await harness({ defaultPreset: 'product-manager' })
+  contexts.push(ctx)
+  await declare(ctx, contribution('product-manager'))
+  const legacy = createScope(ctx, {})
+  const unknown = createScope(ctx, {})
+  try {
+    expect(await ctx.agentPresets.mount(legacy.ctx, 'standard')).toEqual({ id: 'product-manager' })
+    expect(ctx.agentPresets.composedPreset(legacy.ctx)).toBe('product-manager')
+    await expect(ctx.agentPresets.mount(unknown.ctx, 'absent')).rejects.toMatchObject({ code: 'agent-preset/not-found' })
+  } finally {
+    await legacy.dispose()
+    await unknown.dispose()
+  }
+})
+
 it('keeps its own instance off the generated Settings pages', () => omitsGeneratedPage(async (ctx) => {
   await ctx.plugin(Loader)
   await ctx.plugin(PersistedSessionDataService)

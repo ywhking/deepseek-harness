@@ -1144,6 +1144,23 @@ describe('boot', () => {
     }
   })
 
+  it('exposes the removed ctx.root property to profile plugins', async () => {
+    const dir = tmp()
+    writeFileSync(join(dir, 'legacy-root.mjs'), [
+      'export function apply(ctx) {',
+      '  ctx.provide("legacyRootProbe", ctx.root)',
+      '}',
+      '',
+    ].join('\n'))
+    writeFileSync(join(dir, 'cordis.yml'), '- id: legacy-root\n  name: ./legacy-root.mjs\n')
+    const ctx = await boot(NAME, join(dir, 'cordis.yml'))
+    try {
+      expect(ctx.get('legacyRootProbe')).toBe(ctx)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('can resolve bare plugins from the harness when the config project shadows their package name', async () => {
     const dir = tmp()
     const harness = tmp()

@@ -1362,6 +1362,11 @@ export async function boot(
   bareModuleBaseUrl?: string,
 ): Promise<Context> {
   const ctx = new Context()
+  // Plugins written before Cordis 4.0.0-rc.12 read `ctx.root`; the release
+  // replaced that property with the `Context.root` symbol
+  // ([migration](../../../../docs/upgrade-guide/v0.2.2-rc.2/cordis-root-and-intercept-metadata/guide.md)).
+  // Keep the removed property available at the booted root so installed profile plugins activate.
+  ctx.accessor('root', { get: () => ctx })
   const startupLogs: StartupLogRecord[] = []
   // The collector must outlive root disposal to retain asynchronous cleanup errors.
   const diagnostics = new Context()

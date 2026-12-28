@@ -335,8 +335,9 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
   it('stops with the two ways to recover when the saved credentials document is rejected', async () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-web-credentials-'))
     const home = join(root, 'home')
-    mkdirSync(home)
-    writeFileSync(join(home, '.credentials.yaml'), 'version: 1\nrefs:\n  1key: sk-fixture-value\n', { mode: 0o600 })
+    const instanceHome = join(home, 'instances', 'web')
+    mkdirSync(instanceHome, { recursive: true })
+    writeFileSync(join(instanceHome, '.credentials.yaml'), 'version: 1\nrefs:\n  1key: sk-fixture-value\n', { mode: 0o600 })
     try {
       const result = await execa(process.execPath, [dshBin, '--profile', 'web', '--no-open', '--port', '0'], {
         cwd: root,
@@ -361,10 +362,10 @@ describe.skipIf(!builtArtifactsExist)('dsh Web profile best-effort startup', () 
       expect(result.stderr).toContain('at line 3, column 3 has a name that is not a credential reference')
       expect(result.stderr).toContain('Fix the file, or rename it to start with no saved credentials')
       // The saved startup diagnostics are meant to be shared; the stored value must not reach them either.
-      const logs = join(home, 'logs')
+      const logs = join(instanceHome, 'logs')
       const saved = existsSync(logs) ? readdirSync(logs).map(name => readFileSync(join(logs, name), 'utf8')).join('\n') : ''
       expect(`${result.stdout}\n${result.stderr}\n${saved}`).not.toContain('sk-fixture-value')
-      expect(readFileSync(join(home, '.credentials.yaml'), 'utf8')).toContain('sk-fixture-value')
+      expect(readFileSync(join(instanceHome, '.credentials.yaml'), 'utf8')).toContain('sk-fixture-value')
     } finally {
       rmSync(root, { recursive: true, force: true })
     }

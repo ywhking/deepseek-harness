@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/telemetry/langfuse/README.md
+/:
+  en: 87b234d0b074d68c
+  zh: ad4359e6bd45b267
+/deepseek-ai-dsh-langfuse:
+  en: dd8611b51658de34
+  zh: 7d9799978c3e6ccb
+/deepseek-ai-dsh-langfuse/summary:
+  en: 90f34c4b93cba9ff
+  zh: f1c83e2902e0e6d5
+/deepseek-ai-dsh-langfuse/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 75f067b4c4218355
+/deepseek-ai-dsh-langfuse/use-this-package:
+  en: bbff250eba0f1b89
+  zh: b20a47f82d8ab6e0
+/deepseek-ai-dsh-langfuse/use-this-package/install-into-a-profile:
+  en: c1006f2ec1f32cd1
+  zh: 9203c817781d69b3
+/deepseek-ai-dsh-langfuse/use-this-package/configuration:
+  en: e1be8ac4fc5dd1ae
+  zh: 07d5a8cc743d028c
+/deepseek-ai-dsh-langfuse/use-this-package/trace-structure:
+  en: 16deda0ca1c8b2f5
+  zh: 357f1754749314f7
+/deepseek-ai-dsh-langfuse/use-this-package/privacy-and-masking:
+  en: 2fb67473683a4c6d
+  zh: a0f30df4cc18cd57
+/deepseek-ai-dsh-langfuse/use-this-package/local-development:
+  en: 5abe50cb5bce340b
+  zh: 4dab1de865cd579f
+/deepseek-ai-dsh-langfuse/understand-the-implementation:
+  en: 3473dd72b1211471
+  zh: dd21a3e3e3486dfa
+/deepseek-ai-dsh-langfuse/understand-the-implementation/source-map:
+  en: 0b4becd6d7a19056
+  zh: 53fa4fd2bbf72b6a
+/deepseek-ai-dsh-langfuse/further-exploration:
+  en: 70d3733d64b2c369
+  zh: c7e8ac6730fb8f5e
+/deepseek-ai-dsh-langfuse/model-experience:
+  en: 75eca82e28e31187
+  zh: 025fabc85112aa02
+/deepseek-ai-dsh-langfuse/model-experience/kv-cache-effect:
+  en: 2c187855d2817053
+  zh: 39d19266ff26fa03
+/deepseek-ai-dsh-langfuse/known-limitations-and-deferred-work:
+  en: 71428b24031f7d57
+  zh: 046d61a9ff293e18
+/deepseek-ai-dsh-langfuse/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

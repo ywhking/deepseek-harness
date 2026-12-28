@@ -115,7 +115,7 @@ The preset then instructs every tester session to run testing work through one G
 - [Web application bundle](../web-app/README.md) — the browser surface this layer extends.
 - [Skill filesystem](../../skill/skill-filesystem/README.md) — packaged skill roots and discovery precedence.
 - [Agent preset registry](../../preset/agent-preset-registry/README.md) — how preset rows are declared and selected.
-- [Generated composition graph](../../../apps/cli/composition.md) — the complete profile composition.
+- [Base bundle patch](../base/README.md) — the shared base rows (run `pnpm run gen-doc-graphs --print composition` to render the base graph on demand).
 
 -----
 

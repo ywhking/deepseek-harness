@@ -51,7 +51,7 @@
 
 In `packages/boot/app-boot/tests/instance.spec.ts`, import `{ join } from 'node:path'`, `{ tmpdir } from 'node:os'`, `{ afterEach, describe, expect, it, vi } from 'vitest'`, and `{ resolveInstance } from '../src/index.ts'`. Add:
 
-```ts
+```ts ignore-check
 afterEach(() => { vi.unstubAllEnvs() })
 
 const base = join(tmpdir(), 'dsh-instance-base')
@@ -91,7 +91,7 @@ In `packages/boot/app-boot/src/entry-name.ts`, implement `assertHomeEntryName` w
 
 In `packages/boot/app-boot/src/instance.ts`, import `join, resolve` from `node:path`, `resolveDshHome` from `@deepseek-ai/dsh-home-paths`, and `assertHomeEntryName` from `./entry-name.ts`. Define and export `INSTANCES_DIR = 'instances'`, `INSTANCE_AGENTS_DIR = 'agents'`, `ResolvedInstance` with field JSDoc, and:
 
-```ts
+```ts ignore-check
 export function resolveInstance(name: string, baseHome: string = resolveDshHome()): ResolvedInstance {
   assertHomeEntryName('instance', name)
   const home = join(resolve(baseHome), INSTANCES_DIR, name)
@@ -121,7 +121,7 @@ Run: `pnpm exec vitest run packages/boot/app-boot/tests/instance.spec.ts package
 
 Add to `apps/cli/tests/args.spec.ts`:
 
-```ts
+```ts ignore-check
 it('parses --instance before the app-argument boundary', () => {
   expect(parse(['web', '--instance', 'alpha', '--port', '3081']))
     .toMatchObject({ mode: 'profile', profile: 'web', instance: 'alpha', args: ['--port', '3081'] })
@@ -201,7 +201,7 @@ Run: `pnpm exec vitest run apps/cli/tests/args.spec.ts` Expected: PASS. Existing
 
 Create `apps/cli/tests/instance.spec.ts`:
 
-```ts
+```ts ignore-check
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -255,7 +255,7 @@ Run: `pnpm exec vitest run apps/cli/tests/instance.spec.ts` Expected: FAIL — `
 
 Create `apps/cli/src/instance.ts` with module and function JSDoc, including `@param`/`@returns`/`@throws`:
 
-```ts
+```ts ignore-check
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { resolveInstance, type ResolvedInstance } from '@deepseek-ai/dsh-app-boot'
 
@@ -269,7 +269,7 @@ export function enterInstance(name: string, env: NodeJS.ProcessEnv = process.env
 
 In `apps/cli/src/bin.ts`, import `enterInstance`. Immediately after `parseDshArgs(...)` and before the mode switch, apply the instance when present:
 
-```ts
+```ts ignore-check
 if (invocation.mode !== 'exit' && invocation.instance !== undefined) {
   try {
     enterInstance(invocation.instance)
@@ -302,7 +302,7 @@ Run: `pnpm exec vitest run apps/cli/tests/instance.spec.ts apps/cli/tests/args.s
 
 In `apps/cli/tests/built-bin.e2e.ts`, add:
 
-```ts
+```ts ignore-check
 it('routes dumps and plugin commands through an isolated instance home', async () => {
   const base = mkdtempSync(join(tmpdir(), 'dsh-instance-cli-'))
   try {
@@ -356,7 +356,7 @@ In `apps/cli/tests/web-auth.e2e.ts`:
 - Change `startWeb(root: string, dshHome: string, port: number, instance?: string)` so it builds args `['web', '--instance', instance, '--no-open', '--port', String(port)]` when `instance` is supplied, otherwise the existing args; when `instance` is supplied, delete `env.DSH_AGENTS_HOME` so the launcher default is exercised (remove any inherited value).
 - Add a test:
 
-```ts
+```ts ignore-check
 it('isolates two instances of the same web profile on distinct ports', { timeout: 240_000 }, async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-web-instances-'))
   const baseHome = join(root, '.dsh')

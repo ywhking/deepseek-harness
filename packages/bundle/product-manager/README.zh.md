@@ -122,7 +122,7 @@ PRD 一般采用两层结构，最多三层：第一层主 PRD（`docs/prd/<slug
 - [Web 应用组合包](../web-app/README.zh.md)——本层扩展的浏览器表层。
 - [技能文件系统](../../skill/skill-filesystem/README.zh.md)——随包技能根与发现优先级。
 - [Agent 预设注册表](../../preset/agent-preset-registry/README.zh.md)——预设行的声明与选择方式。
-- [生成的组合图](../../../apps/cli/composition.md)——完整的 Profile 组合。
+- [基础组合包 patch](../base/README.zh.md)——共享基础行（可运行 `pnpm run gen-doc-graphs --print composition` 按需渲染基础组合图）。
 
 -----
 

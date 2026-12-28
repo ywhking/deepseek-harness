@@ -62,7 +62,7 @@ async function fixture(test: TestContext) {
   /** Every recorded status change, oldest first. */
   const statuses = async () => (await readFile(statusFile, 'utf8')).split('\n').filter(line => line.length > 0)
     .map(line => statusSchema.parse(JSON.parse(line)))
-  return { root, harness, requests, statuses, profilePatch: join(root, 'home/profiles/sdk/cordis.patch.yml') }
+  return { root, harness, requests, statuses, profilePatch: join(root, 'home/instances/sdk/profiles/sdk/cordis.patch.yml') }
 }
 
 it('applies a persona edit to a running Session without restarting a plugin', async (test) => {

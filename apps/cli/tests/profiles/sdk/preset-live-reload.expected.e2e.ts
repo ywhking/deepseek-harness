@@ -62,7 +62,7 @@ async function fixture(test: TestContext, reply: (request: number) => Parameters
     }
   })
   return {
-    harness, root, requests, profile: join(root, 'home/profiles/sdk-preset'),
+    harness, root, requests, profile: join(root, 'home/instances/sdk-preset/profiles/sdk-preset'),
     /** Tool names the request with the given 0-based index, or the latest one, offers. */
     advertised: (index = -1): string[] => requests.at(index)!.tools.map(tool => tool.name),
   }

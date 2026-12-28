@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Langfuse-Tracing",
+    "description": "Sendet Agentenrunden, Modellgenerierungen, Tool-Aufrufe und Subagentenarbeit als Traces an Langfuse."
+  }
+}

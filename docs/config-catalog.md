@@ -2966,6 +2966,48 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-jobs-local -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-langfuse -->
+<a id="deepseek-aidsh-langfuse"></a>
+
+## `@deepseek-ai/dsh-langfuse`
+
+- `source`: [`packages/telemetry/langfuse/src/config.ts`](../packages/telemetry/langfuse/src/config.ts)
+
+```ts config-catalog
+/** Plugin configuration fields validated by Cordis before the service starts. */
+export interface Config {
+  /** Langfuse project public key; required and non-empty. */
+  publicKey: string
+  /** Langfuse project secret key; required and non-empty. */
+  secretKey: string
+  /** Langfuse or self-hosted v4 base URL; defaults to `https://cloud.langfuse.com`. */
+  baseUrl?: string
+  /** Langfuse environment label; omitted when unset. */
+  environment?: string
+  /** Langfuse release label; omitted when unset. */
+  release?: string
+  /** Value attached as Langfuse `user.id` on observations when set. */
+  userId?: string
+  /** Maximum spans per export batch; defaults to 512. */
+  flushAt?: number
+  /** Delay before exporting a partial batch in seconds; defaults to 5. */
+  flushIntervalSeconds?: number
+  /** Exporter HTTP timeout in seconds; defaults to 5. */
+  requestTimeoutSeconds?: number
+  /** Outer deadline in milliseconds for draining queued spans during disposal; defaults to 5000. */
+  shutdownTimeoutMillis?: number
+  /** Regular-expression sources applied to strings in captured input, output, and metadata. */
+  maskPatterns?: string[]
+  /** Replacement text for matches of `maskPatterns`; defaults to `[REDACTED]`. */
+  maskReplacement?: string
+  /** Optional per-string length limit on captured content; omission keeps full strings. */
+  maxChars?: number
+  /** Whether the Langfuse processor may extract and upload base64 media; defaults to false. */
+  mediaUploadEnabled?: boolean
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-langfuse -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-latest-reminder -->
 <a id="deepseek-aidsh-latest-reminder"></a>
 

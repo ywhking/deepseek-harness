@@ -12,6 +12,7 @@ description: "Cordis 4.0.0-rc.12 用 ctx[Context.root] 取代 ctx.root，并重�
 `@deepseek-ai/cordis` 现在包含上游 Cordis 4.0.0-rc.12。针对上一版本编写的第三方插件和服务会受到以下影响：
 
 - `ctx.root` 不再存在。根上下文改为 `ctx[Context.root]`；`Context.root` 是 `Context` 类上导出的 symbol。在插件内读取 `ctx.root` 会抛出 `cannot get property "root" without inject`。
+- 在由 `@deepseek-ai/dsh-app-boot` 启动的应用中，`boot()` 会在根上下文上注册返回该根上下文的兼容 `root` accessor，因此仍读取 `ctx.root` 的第三方插件可以继续激活。Cordis 核心本身仍拒绝该读取；第一方代码按下文迁移。
 - `Service.config` 改为 `Service.metadata`。服务用 `declare [Service.metadata]: T` 声明其拦截类型。
 - `[Service.resolveConfig](base?, head?)` 改为不带参数的 `[Service.resolveIntercept]()`。
 - 全局 symbol `Symbol.for('cordis.metadata')` 现在对应 `Service.metadata`。`@Inject()` 等装饰器存储的方法元数据改用 `symbols.decorator`（`Symbol.for('cordis.decorator')`）。

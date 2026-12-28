@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Traçage Langfuse",
+    "description": "Envoyez les tours d'agents, les générations de modèles, les appels d'outils et le travail des sous-agents à Langfuse sous forme de traces."
+  }
+}
